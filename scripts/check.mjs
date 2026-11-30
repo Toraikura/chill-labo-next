@@ -25,6 +25,11 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert.equal(schema['@type'], 'BarOrPub');
   assert.equal(schema.telephone, '+81-80-8700-8528');
+  const lunch = schema.openingHoursSpecification.find(hours => hours.opens === '11:00');
+  assert(lunch && lunch.closes === '14:00' && lunch.validThrough === '2026-12-25', `${file}: lunch schedule and final date`);
+  assert.deepEqual(lunch.dayOfWeek, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], `${file}: weekday lunch`);
+  const yearend = schema.specialOpeningHoursSpecification;
+  assert(yearend.some(hours => hours.validFrom === '2026-12-26' && hours.validThrough === '2026-12-30' && hours.opens === '17:00' && hours.closes === '23:00'), `${file}: year-end override`);
   assert(!schema.aggregateRating && !schema.review && !schema.geo, `${file}: no unverified rating or coordinates`);
   const canonical = html.match(/rel="canonical" href="([^"]+)"/)[1];
   assert.equal(schema.url, canonical);
@@ -46,11 +51,15 @@ const siteJs = await readFile(path.join(root, 'assets/js/site.js'), 'utf8');
 assert(siteJs.includes("window.gtag('event'"), 'site.js: tracked intent events must be sent to GA4');
 assert(siteJs.includes('link.dataset.track'), 'site.js: data-track events must be wired');
 const homepage = await readFile(path.join(root, 'index.html'), 'utf8');
-for (const eventName of ['reservation_outbound', 'maps_outbound', 'course_outbound', 'tabelog_outbound', 'tablecheck_outbound', 'phone_click']) {
+for (const eventName of ['reservation_outbound', 'maps_outbound', 'course_outbound', 'tabelog_outbound', 'line_outbound', 'gnavi_outbound', 'phone_click']) {
   assert(homepage.includes(`data-track="${eventName}"`), `index.html: missing ${eventName}`);
 }
-assert(homepage.includes('tabelog.com/tokyo/A1308/A130801/13261005/'), 'index.html: Tabelog booking link');
-assert(homepage.includes('tablecheck.com/ja/chilllabo-tokyo'), 'index.html: TableCheck booking link');
+assert(homepage.includes('yoyaku.tabelog.com/yoyaku/net_booking_form/index?rcd=13261005'), 'index.html: Tabelog booking link');
+assert(homepage.includes('https://lin.ee/qE3X57a'), 'index.html: LINE booking link');
+assert(homepage.includes('https://r.gnavi.co.jp/plan/7094n0su0000/plan-reserve/plan/vacancy'), 'index.html: Gurunavi booking link');
+for (const file of ['index.html', 'en/index.html', 'privacy/index.html', 'en/privacy/index.html']) {
+  assert(!/tablecheck/i.test(await readFile(path.join(root, file), 'utf8')), `${file}: retired booking provider must be absent`);
+}
 const origin = homepage.match(/rel="canonical" href="([^"]+)"/)[1].replace(/\/$/, '');
 for (const [route, target, lang] of [['sakebar_chilllaboakasaka', '/en/', 'en'], ['archives/129', '/', 'ja'], ['archives/132', '/en/', 'en'], ['page/2', '/', 'ja'], ['archives/689', '/story/', 'ja'], ['archives/709', '/guide/sake-karakuchi/', 'ja']]) {
   const html = await readFile(path.join(root, route, 'index.html'), 'utf8');
