@@ -16,7 +16,7 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 WIDTHS = (320, 375, 390, 430, 600, 768, 900, 901, 1024, 1440)
-PROVIDERS = {'reservation_outbound', 'tablecheck_outbound', 'tabelog_outbound'}
+PROVIDERS = {'line_outbound', 'reservation_outbound', 'tabelog_outbound', 'gnavi_outbound'}
 
 
 def fixture(site, route):
@@ -113,9 +113,9 @@ def main():
                     if mobile:
                         summary = page.locator('.service-strip .booking-chooser>summary')
                         summary.click()
-                        page.locator('.service-strip .booking-chooser-panel [data-track=tablecheck_outbound]').click()
-                        assert page.evaluate("qaGA.filter(e=>e[0]==='event'&&e[1]==='tablecheck_outbound').length") == 1, f'{label}: GA4 double or missing event'
-                        assert page.evaluate("qaClarity.filter(e=>e[1]==='tablecheck_outbound').length") == 1, f'{label}: Clarity double or missing event'
+                        page.locator('.service-strip .booking-chooser-panel [data-track=line_outbound]').click()
+                        assert page.evaluate("qaGA.filter(e=>e[0]==='event'&&e[1]==='line_outbound').length") == 1, f'{label}: GA4 double or missing event'
+                        assert page.evaluate("qaClarity.filter(e=>e[1]==='line_outbound').length") == 1, f'{label}: Clarity double or missing event'
                         assert not page.locator('.service-strip .booking-chooser').evaluate('(el)=>el.open')
                         page.set_viewport_size({'width': width, 'height': 600})
                         page.locator('#food').evaluate("el=>window.scrollTo(0,el.getBoundingClientRect().top+scrollY+16)")
@@ -129,7 +129,7 @@ def main():
                         page.locator('.mobile-menu>summary').click()
                         page.wait_for_timeout(120)
                         assert not page.locator('.sticky-actions').is_visible(), f'{label}: sticky duplicates menu'
-                        assert page.locator('.mobile-menu-booking a').count() == 3
+                        assert page.locator('.mobile-menu-booking a').count() == 4
                         page.keyboard.press('Escape')
                         page.set_viewport_size({'width': width, 'height': 844})
                     if width == 390 and route == 'index.html':

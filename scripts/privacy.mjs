@@ -32,7 +32,7 @@ const policies = {
     <li><strong>Google Analytics 4</strong> には、ページ閲覧、参照元、端末・ブラウザの情報、リンクのクリックなどの計測データが送信されます。Google は計測に Cookie などを使用する場合があります。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google によるデータの取扱い</a>をご確認ください。</li>
     <li><strong>Microsoft Clarity</strong> には、クリックやスクロールなどのページ操作に関する計測データが送信され、操作の傾向を把握するヒートマップやセッションの再現に使われます。Microsoft は計測に Cookie などを使用する場合があります。詳しくは <a href="https://privacy.microsoft.com/ja-jp/privacystatement">Microsoft のプライバシーに関する声明</a>をご確認ください。</li>
   </ul>
-  <p>Cookie の許可や削除はブラウザの設定で管理できます。Instagram、TableCheck、食べログなどの外部サービスに移動した先で入力・送信する情報には、各サービスのプライバシーポリシーが適用されます。</p>
+  <p>Cookie の許可や削除はブラウザの設定で管理できます。LINE、Instagram、食べログ、ぐるなびなどの外部サービスに移動した先で入力・送信する情報には、各サービスのプライバシーポリシーが適用されます。</p>
 </section>
 <section aria-labelledby="contact">
   <h2 id="contact">お問い合わせ</h2>
@@ -69,7 +69,7 @@ const policies = {
     <li><strong>Google Analytics 4</strong> receives measurement data such as page views, referral sources, device and browser information, and link clicks. Google may use cookies and similar tools for measurement. See <a href="https://policies.google.com/technologies/partner-sites?hl=en">how Google handles this data</a>.</li>
     <li><strong>Microsoft Clarity</strong> receives measurement data about interactions such as clicks and scrolling. It uses them for features such as heatmaps and session replay. Microsoft may use cookies and similar tools for measurement. See the <a href="https://privacy.microsoft.com/en-us/privacystatement">Microsoft Privacy Statement</a>.</li>
   </ul>
-  <p>You can manage or delete cookies in your browser settings. Information you enter or send after following a link to a service such as Instagram, TableCheck, or Tabelog is subject to that service's privacy policy.</p>
+  <p>You can manage or delete cookies in your browser settings. Information you enter or send after following a link to a service such as LINE, Instagram, Tabelog, or Gurunavi is subject to that service's privacy policy.</p>
 </section>
 <section aria-labelledby="contact">
   <h2 id="contact">Contact</h2>
