@@ -26,7 +26,9 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
   assert.equal(schema['@type'], 'BarOrPub');
   assert.equal(schema.telephone, '+81-80-8700-8528');
   const lunch = schema.openingHoursSpecification.find(hours => hours.opens === '11:00');
-  assert(lunch && lunch.closes === '14:00' && lunch.validThrough === '2026-12-25', `${file}: lunch schedule and final date`);
+  assert(lunch && lunch.closes === '17:00' && lunch.validFrom === '2026-12-01' && lunch.validThrough === '2026-12-25', `${file}: lunch schedule and final date`);
+  assert(html.includes(lang === 'ja' ? '月〜金 11:00〜17:00' : 'Mon–Fri, 11:00–17:00'), `${file}: visible lunch hours`);
+  assert(html.includes(lang === 'ja' ? '売り切れの際はご了承ください。' : 'Lunch items are available while supplies last.'), `${file}: lunch availability`);
   assert.deepEqual(lunch.dayOfWeek, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], `${file}: weekday lunch`);
   const yearend = schema.specialOpeningHoursSpecification;
   assert(yearend.some(hours => hours.validFrom === '2026-12-26' && hours.validThrough === '2026-12-30' && hours.opens === '17:00' && hours.closes === '23:00'), `${file}: year-end override`);
