@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:#faf8f4;color:#252e2a;font:1rem/1.85 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;overflow-wrap:anywhere}
+header,main,footer{width:min(100% - 2.5rem,48rem);margin:auto}
+header{padding:1.4rem 0;border-bottom:1px solid #c5c9bd;display:flex;align-items:center;flex-wrap:wrap;gap:.25rem 1rem}
+header strong,h1,h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+header strong{font-size:1.15rem}
+header span{font-size:.9rem;color:#48534b}
+main{padding:2.2rem 0}
+h1{font-size:clamp(1.85rem,5vw,2.8rem);line-height:1.35;letter-spacing:.02em;margin:0 0 .9rem}
+h2{font-size:1.35rem;line-height:1.55;margin:1.9rem 0 .45rem}
+p{margin:.5rem 0}
+ul,ol{padding-left:1.55rem;margin:.6rem 0}
+li{margin:.45rem 0}
+.lead{color:#354e43;font-size:1.1rem}
+.command{font-family:inherit;font-weight:600;color:#254b3d}
+a{color:#245744;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid #795620;outline-offset:3px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{position:absolute;left:1rem;top:.5rem;background:white;padding:.3rem .6rem}
+footer{border-top:1px solid #c5c9bd;padding:1rem 0 2.5rem}
+footer nav{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem}
+footer p{margin-top:.6rem;font-size:.9rem}
+
