@@ -55,6 +55,11 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
   assert.equal(schema.hasMenu.inLanguage, lang);
   const items = schema.hasMenu.hasMenuItem;
   assert.deepEqual(items.map(item => item.offers.price), [3300, 6600, 8800]);
+  // Text extractors can join inline elements, turning "¥6,600" + "1名様" into a different number.
+  const coursePrices = [...html.matchAll(/<p class="course-price">(.*?)<\/p>/g)]
+    .map(match => match[1].replace(/<[^>]+>/g, ''));
+  const perPerson = lang === 'ja' ? 'お一人様・税込' : 'per person · tax included';
+  assert.deepEqual(coursePrices, ['¥6,600 ', '¥8,800 '].map(price => price + perPerson), `${file}: readable prices in extracted text`);
   for (const [index, item] of items.entries()) {
     assert.equal(item.offers.priceCurrency, 'JPY');
     assert.equal(item.offers.url, schema.url + (index ? '#courses' : '#pricing'));

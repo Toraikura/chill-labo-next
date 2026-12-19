@@ -14,7 +14,7 @@ export function tastingGuide(origin, lang) {
   );
   const priceRows = [60, 75, 90, 120].map(minutes => {
     const price = firstHour + (minutes - 60) / 15 * extraQuarterHour;
-    return `<tr><th scope="row">${minutes}${t('分', ' min')}</th><td>${money(price)}</td><td>${money(price * 2)}</td></tr>`;
+    return `<tr><th scope="row">${minutes}${t('分', ' min')}</th> <td>${money(price)}</td> <td>${money(price * 2)}</td></tr>`;
   }).join('\n');
   const body = `
   <div class="editorial-body wrap">
