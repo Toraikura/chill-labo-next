@@ -13,14 +13,14 @@
   menu?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeMenu()));
   document.addEventListener('click', event => { if (!menu?.contains(event.target)) closeMenu(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(true); });
-  document.querySelectorAll('.language-link').forEach(link => {
+  document.querySelectorAll('.language-link:not([data-home-link])').forEach(link => {
     link.addEventListener('click', () => {
       const sections = [...document.querySelectorAll('main section[id]')];
       const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
       const current = sections.map(section => {
         const rect = section.getBoundingClientRect();
         return { section, visible: Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, headerBottom)) };
-      }).sort((a, b) => b.visible - a.visible)[0]?.section;
+      }).filter(item => item.visible > 0).sort((a, b) => b.visible - a.visible)[0]?.section;
       link.hash = current ? current.id : '';
     });
   });

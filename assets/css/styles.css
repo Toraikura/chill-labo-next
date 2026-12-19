@@ -2344,6 +2344,61 @@ body {
   letter-spacing:.12em;
   color:var(--muted);
 }
+.tasting-links {
+  display:flex;
+  gap:0 clamp(14px,2vw,28px);
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+.tasting-links a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-size:14px;
+  font-weight:700;
+  text-decoration:underline;
+  text-decoration-color:var(--red);
+  text-underline-offset:.4em;
+}
+.tasting-links a:hover {
+  color:var(--red);
+}
+.tasting-links+.editorial-updated {
+  margin-top:12px;
+}
+.tasting-cost table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:clamp(14px,2vw,20px);
+  font-variant-numeric:tabular-nums;
+  margin-top:24px;
+  text-align:right;
+}
+.tasting-cost caption {
+  text-align:left;
+  font-size:14px;
+  line-height:1.55;
+  padding-bottom:10px;
+}
+.tasting-cost :is(th,td) {
+  padding:12px 4px;
+  border-bottom:1px solid var(--line);
+}
+.tasting-cost thead th {
+  font-size:.9em;
+  border-block:1px solid var(--ink);
+}
+.tasting-cost th:first-child {
+  text-align:left;
+  padding-left:0;
+}
+.tasting-cost tr>:last-child {
+  padding-right:0;
+}
+.editorial-phrases span[lang="ja"] {
+  display:inline-block;
+  margin-top:8px;
+}
 .editorial-hero-image {
   position:relative;
 }
