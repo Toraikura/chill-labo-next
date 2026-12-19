@@ -1,5 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pageDates } from './page-dates.mjs';
+import { tastingCopy } from './tasting.mjs';
+import { tastingGuide } from './tasting-guide.mjs';
 
 const esc = value => String(value)
   .replaceAll('&', '&amp;')
@@ -14,24 +17,69 @@ const sourceLinks = {
   jssGlossary: 'https://japansake.or.jp/sake/about-sake/glossary-of-sake/',
 };
 
-function pageShell({ origin, indexable, analyticsHead, canonicalPath, title, description, schema, heroImage, heroAlt, kicker, h1, deck, body }) {
+function pageShell({
+  origin, indexable, analyticsHead, canonicalPath, title, description, heroImage, heroAlt,
+  kicker, h1, deck, body, breadcrumb, headline = title, lang = 'ja', paths, faqs,
+  datePublished = '2026-10-02', about, keywords, jumpLinks = '',
+}) {
+  const en = lang === 'en';
+  const home = `${origin}${en ? '/en/' : '/'}`;
+  const otherLang = en ? 'ja' : 'en';
+  const otherUrl = origin + (paths ? paths[otherLang] : '/en/');
   const canonical = `${origin}${canonicalPath}`;
   const image = `${origin}/assets/images/${heroImage}-900.webp`;
+  const modified = pageDates[canonicalPath];
+  const author = {
+    '@type': 'Organization', '@id': `${origin}/#chill-labo-akasaka`,
+    name: 'Chill Labo Akasaka', url: `${origin}/`,
+  };
+  const graph = [
+    {
+      '@type': 'Article', '@id': `${canonical}#article`,
+      headline, description, datePublished, dateModified: modified, inLanguage: lang,
+      mainEntityOfPage: canonical, isPartOf: { '@id': `${origin}/#website` },
+      image, author, publisher: { '@id': author['@id'] }, about, keywords,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: author.name, item: home },
+        { '@type': 'ListItem', position: 2, name: breadcrumb, item: canonical },
+      ],
+    },
+  ];
+  if (faqs) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faqs.map(([question, answer]) => ({
+        '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    });
+  }
+  const schema = { '@context': 'https://schema.org', '@graph': graph };
+  const alternates = paths ? `
+<link rel="alternate" hreflang="ja" href="${origin}${paths.ja}">
+<link rel="alternate" hreflang="en" href="${origin}${paths.en}">
+<link rel="alternate" hreflang="x-default" href="${origin}${paths.ja}">
+<meta property="og:locale:alternate" content="${en ? 'ja_JP' : 'en_US'}">` : '';
+  const nav = `<a href="${home}#pricing">${en ? 'Tasting prices' : '飲み比べ・料金'}</a>
+    ${paths ? `<a href="${home}#booking">${en ? 'How to book' : '予約方法'}</a>` : `<a href="${origin}/guide/sake-tasting/">初めての方へ</a>`}
+    <a href="${home}#access">${en ? 'Hours &amp; directions' : '営業時間・アクセス'}</a>`;
   return `<!doctype html>
-<html lang="ja">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="robots" content="${indexable ? 'index,follow' : 'noindex,follow'}">
-<link rel="canonical" href="${canonical}">
+<meta name="robots" content="${indexable ? 'index,follow,max-image-preview:large' : 'noindex,follow'}">
+<link rel="canonical" href="${canonical}">${alternates}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Chill Labo Akasaka">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:locale" content="ja_JP">
+<meta property="og:locale" content="${en ? 'en_US' : 'ja_JP'}">
 <meta property="og:image" content="${image}">
 <meta property="og:image:width" content="900">
 <meta property="og:image:height" content="900">
@@ -46,26 +94,19 @@ ${analyticsHead}
 <script src="${origin}/assets/js/site.js?v=20261002" defer></script>
 </head>
 <body id="top" class="editorial-page">
-<a href="#main" class="skip-link">本文へスキップ</a>
+<a href="#main" class="skip-link">${en ? 'Skip to main content' : '本文へスキップ'}</a>
 <header class="site-header editorial-site-header">
-  <a class="brand" href="${origin}/" aria-label="Chill Labo Akasaka トップへ">
+  <a class="brand" href="${home}" aria-label="Chill Labo Akasaka ${en ? 'home' : 'トップへ'}">
     <span class="wordmark">CHILL LABO</span><span class="brand-place">AKASAKA</span>
   </a>
-  <nav class="desktop-nav" aria-label="メインナビゲーション">
-    <a href="${origin}/#pricing">飲み比べ・料金</a>
-    <a href="${origin}/story/">STORY</a>
-    <a href="${origin}/guide/sake-karakuchi/">SAKE GUIDE</a>
-    <a href="${origin}/#access">アクセス</a>
-  </nav>
+  <nav class="desktop-nav" aria-label="${en ? 'Main navigation' : 'メインナビゲーション'}">${nav}</nav>
   <div class="header-tools">
-    <a class="language-link" href="${origin}/en/" lang="en" hreflang="en">EN</a>
+    <a class="language-link"${paths ? '' : ' data-home-link'} href="${otherUrl}" lang="${otherLang}" hreflang="${otherLang}">${en ? '日本語' : 'English'}</a>
     <details class="mobile-menu">
-      <summary aria-label="メニュー"><span class="menu-icon" aria-hidden="true"></span></summary>
-      <nav aria-label="モバイルナビゲーション">
-        <a href="${origin}/">TOP</a>
-        <a href="${origin}/story/">STORY</a>
-        <a href="${origin}/guide/sake-karakuchi/">SAKE GUIDE</a>
-        <a href="${origin}/#access">アクセス</a>
+      <summary aria-label="${en ? 'Menu' : 'メニュー'}"><span class="menu-icon" aria-hidden="true"></span></summary>
+      <nav aria-label="${en ? 'Mobile navigation' : 'モバイルナビゲーション'}">
+        <a href="${home}">${en ? 'Home' : '店舗トップ'}</a>
+        ${nav}
       </nav>
     </details>
   </div>
@@ -77,7 +118,8 @@ ${analyticsHead}
       <p class="eyebrow">${esc(kicker)}</p>
       <h1>${h1}</h1>
       <p class="editorial-deck">${deck}</p>
-      <p class="editorial-updated">2026.10.02 UPDATE / CHILL LABO AKASAKA</p>
+      ${jumpLinks}
+      <p class="editorial-updated"><time datetime="${modified}">${modified.replaceAll('-', '.')}</time> / CHILL LABO AKASAKA</p>
     </div>
     <figure class="editorial-hero-image">
       <img src="${image}" srcset="${origin}/assets/images/${heroImage}-480.webp 480w, ${image} 900w" sizes="(max-width: 700px) 100vw, 44vw" width="900" height="900" alt="${esc(heroAlt)}" fetchpriority="high" decoding="async">
@@ -88,14 +130,14 @@ ${analyticsHead}
 </main>
 <footer class="site-footer wrap editorial-footer">
   <div>
-    <a class="brand footer-brand" href="${origin}/"><span class="wordmark">CHILL LABO</span><span class="brand-place">AKASAKA</span></a>
-    <p class="fine">東京都港区赤坂4-3-27 1F<br><a href="tel:+818087008528" data-track="phone_click">080-8700-8528</a></p>
+    <a class="brand footer-brand" href="${home}"><span class="wordmark">CHILL LABO</span><span class="brand-place">AKASAKA</span></a>
+    <p class="fine">${en ? '1F, 4-3-27 Akasaka, Minato-ku, Tokyo' : '東京都港区赤坂4-3-27 1F'}<br><a href="tel:+818087008528" data-track="phone_click">${en ? '+81 80 8700 8528' : '080-8700-8528'}</a></p>
   </div>
-  <nav aria-label="関連記事">
-    <a href="${origin}/story/">STORY</a>
-    <a href="${origin}/guide/sake-karakuchi/">SAKE GUIDE</a>
-    <a href="${origin}/">店舗TOP</a>
-    <a href="${origin}/privacy/">プライバシーポリシー</a>
+  <nav aria-label="${en ? 'More about Chill Labo' : '関連記事'}">
+    ${en ? '' : `<a href="${origin}/story/">チルラボの歩み</a>
+    <a href="${origin}/guide/sake-karakuchi/">日本酒の「辛口」とは</a>`}
+    <a href="${home}">${en ? 'Chill Labo Akasaka home' : '店舗トップ'}</a>
+    <a href="${home}privacy/">${en ? 'Privacy policy' : 'プライバシーポリシー'}</a>
     <a href="https://www.instagram.com/CHILLLABOTOKYO/" target="_blank" rel="noopener noreferrer" data-track="instagram_outbound">Instagram↗</a>
   </nav>
   <p class="copyright">© ${new Date().getFullYear()} CHILL LABO AKASAKA</p>
@@ -108,33 +150,7 @@ function storyPage({ origin, indexable, analyticsHead }) {
   const canonicalPath = '/story/';
   const title = 'なぜChill Laboは飲み比べにこだわるのか｜赤坂の日本酒バー';
   const description = '2019年に吉祥寺で始まり、現在は赤坂へ。Chill Laboが100種類以上の日本酒を少量ずつ飲み比べるスタイルにこだわる理由と、「好きな一杯」を自分で見つける店づくりの原点。';
-  const schema = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article',
-        '@id': `${origin}${canonicalPath}#article`,
-        headline: 'なぜChill Laboは飲み比べにこだわるのか',
-        description,
-        datePublished: '2026-10-02',
-        dateModified: '2026-10-02',
-        inLanguage: 'ja',
-        mainEntityOfPage: `${origin}${canonicalPath}`,
-        image: `${origin}/assets/images/05-selecting-sake-900.webp`,
-        author: { '@type': 'Organization', name: 'Chill Labo Akasaka', url: `${origin}/` },
-        publisher: { '@type': 'Organization', name: 'Chill Labo Akasaka', url: `${origin}/` },
-        about: ['日本酒', '日本酒飲み比べ', 'Chill Labo Akasaka', '赤坂'],
-        keywords: ['赤坂 日本酒', '日本酒 飲み比べ', '日本酒 初心者', '日本酒バー'],
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Chill Labo Akasaka', item: `${origin}/` },
-          { '@type': 'ListItem', position: 2, name: 'Story', item: `${origin}${canonicalPath}` },
-        ],
-      },
-    ],
-  };
+  const { rate } = tastingCopy('ja');
   const body = `
   <div class="editorial-body wrap">
     <section class="editorial-summary" aria-labelledby="story-summary">
@@ -172,9 +188,9 @@ function storyPage({ origin, indexable, analyticsHead }) {
       <div>
         <p class="eyebrow">04 / TODAY IN AKASAKA</p>
         <h2>赤坂では、100種類以上から。</h2>
-        <p>現在のChill Labo Akasakaでは、日本酒100種類以上を用意し、最初の1時間3,300円（税込）で飲み比べを楽しめます。初心者、お一人様、英語で相談したい方も歓迎しています。</p>
+        <p>Chill Labo Akasakaでは、100種類以上の日本酒から気になる銘柄を少しずつ試せます。${rate} 初めての方、お一人様、英語で相談したい方も歓迎しています。</p>
         <p>スタッフには「辛口」「フルーティー」といった言葉だけでなく、普段好きな飲みものや、苦手だった味も話してください。そこから次の一杯を一緒に探します。</p>
-        <p><a class="text-link" href="${origin}/#pricing">現在の飲み比べ料金を見る →</a></p>
+        <p><a class="text-link" href="${origin}/guide/sake-tasting/">飲み比べの始め方と1名・2名の料金例</a></p>
       </div>
       <figure>
         <img src="${origin}/assets/images/01-pouring-900.webp" srcset="${origin}/assets/images/01-pouring-480.webp 480w, ${origin}/assets/images/01-pouring-900.webp 900w" sizes="(max-width: 700px) 100vw, 42vw" width="900" height="900" loading="lazy" decoding="async" alt="Chill Labo Akasakaでグラスに日本酒を注ぐ様子">
@@ -198,7 +214,10 @@ function storyPage({ origin, indexable, analyticsHead }) {
   </div>`;
 
   return pageShell({
-    origin, indexable, analyticsHead, canonicalPath, title, description, schema,
+    origin, indexable, analyticsHead, canonicalPath, title, description,
+    headline: 'なぜChill Laboは飲み比べにこだわるのか', breadcrumb: 'チルラボの歩み',
+    about: ['日本酒', '日本酒飲み比べ', 'Chill Labo Akasaka', '赤坂'],
+    keywords: ['赤坂 日本酒', '日本酒 飲み比べ', '日本酒 初心者', '日本酒バー'],
     heroImage: '05-selecting-sake',
     heroAlt: 'Chill Labo Akasakaで冷蔵庫から日本酒を選ぶ様子',
     kicker: 'WHY CHILL LABO / STORY',
@@ -211,49 +230,13 @@ function storyPage({ origin, indexable, analyticsHead }) {
 function guidePage({ origin, indexable, analyticsHead }) {
   const canonicalPath = '/guide/sake-karakuchi/';
   const title = '日本酒の「辛口」とは？日本酒度だけでは決まらない味の見方｜Chill Labo';
-  const description = '日本酒の「辛口」は日本酒度だけでは決まりません。甘味・酸味・旨味・香り・後味・温度の関係を、赤坂の飲み比べ専門店Chill Laboが初心者向けに整理します。';
+  const description = '日本酒度のプラスとマイナスは何を表す？ 甘口・辛口を見分ける目安と、酸味や後味で印象が変わる理由を、赤坂の日本酒バーが注文の言い方とともに解説します。';
   const faqs = [
     ['日本酒度がプラスなら辛口ですか？', 'プラスになるほど辛口傾向の目安にはなりますが、日本酒度は比重の指標です。実際の甘辛の感じ方には糖分、酸、旨味、香り、温度なども関わるため、日本酒度だけでは決まりません。'],
     ['辛口なのにフルーティーな日本酒はありますか？', 'あります。香りの華やかさと、口に含んだときの甘味・酸味・後味は別の要素です。果実を思わせる香りがあっても、後味が軽く切れる酒は「辛口」と感じる人がいます。'],
     ['「キレがいい」と「辛口」は同じですか？', '同じではありません。キレは主に後味の残り方や収まり方を表す言葉として使われます。甘味を感じても後味が短く軽ければ、飲み手が「辛口っぽい」と表現することがあります。'],
     ['温度で辛口・甘口の感じ方は変わりますか？', '変わります。日本酒造組合中央会は、温度によって甘味や旨味の感じ方が変わると説明しています。同じ酒でも冷酒・常温・燗で印象が変わるため、温度違いを試すのも有効です。'],
   ];
-  const schema = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article',
-        '@id': `${origin}${canonicalPath}#article`,
-        headline: '日本酒の「辛口」とは？日本酒度だけでは決まらない味の見方',
-        description,
-        datePublished: '2026-10-02',
-        dateModified: '2026-10-02',
-        inLanguage: 'ja',
-        mainEntityOfPage: `${origin}${canonicalPath}`,
-        image: `${origin}/assets/images/01-pouring-900.webp`,
-        author: { '@type': 'Organization', name: 'Chill Labo Akasaka', url: `${origin}/` },
-        publisher: { '@type': 'Organization', name: 'Chill Labo Akasaka', url: `${origin}/` },
-        about: ['日本酒', '辛口', '日本酒度', '酸度', '飲み比べ'],
-        keywords: ['日本酒 辛口', '日本酒度', '辛口とは', '甘口 辛口', '日本酒 初心者'],
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: faqs.map(([question, answer]) => ({
-          '@type': 'Question',
-          name: question,
-          acceptedAnswer: { '@type': 'Answer', text: answer },
-        })),
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Chill Labo Akasaka', item: `${origin}/` },
-          { '@type': 'ListItem', position: 2, name: '日本酒の辛口とは', item: `${origin}${canonicalPath}` },
-        ],
-      },
-    ],
-  };
-
   const body = `
   <div class="editorial-body wrap">
     <section class="editorial-summary" aria-labelledby="dry-summary">
@@ -270,11 +253,12 @@ function guidePage({ origin, indexable, analyticsHead }) {
       <p><a class="text-link" href="${sourceLinks.jssFaq}" target="_blank" rel="noopener noreferrer" data-track="reference_outbound">参考：日本酒造組合中央会 FAQ「What type of sake is dry?」↗</a></p>
     </section>
 
-    <section class="editorial-section">
+    <section class="editorial-section" id="sake-meter">
       <p class="eyebrow">02 / SAKE METER VALUE</p>
-      <h2>日本酒度は「甘辛そのもの」ではなく、比重の指標。</h2>
+      <h2>日本酒度とは？ プラスとマイナスの読み方</h2>
       <p>日本酒度は、15℃における清酒の比重をもとにした数値です。一般にはプラスが大きいほど糖分が少なく辛口傾向、マイナス側ほど甘口傾向の目安として使われます。</p>
       <p>ただし、JSSの用語集では、甘辛をより説明する「甘辛度」はブドウ糖濃度と酸度から算出され、日本酒度を使う場合も酸度と組み合わせています。つまり、日本酒度だけを見るより、酸とのバランスまで見た方が実際の味に近づきます。</p>
+      <p>たとえば、日本酒度が同じ「＋5」の二本。片方は酸味がはっきりして、もう片方はお米の旨味が残るとします。すっきりした酸味が好きな人には、前者のほうが辛口に感じられるかもしれません。ラベルの数字を出発点に、口に含んだ後の違いを比べてみてください。</p>
       <div class="editorial-fact-grid" aria-label="辛口の感じ方を左右する要素">
         <div><strong>日本酒度</strong><span>比重の指標。プラスほど辛口傾向の目安。</span></div>
         <div><strong>酸</strong><span>甘味を引き締め、味に輪郭やボディを与える。</span></div>
@@ -333,6 +317,7 @@ function guidePage({ origin, indexable, analyticsHead }) {
         <p>「日本酒度より、<strong>すっきり飲める</strong>感じ」</p>
       </div>
       <p>これだけで、選ぶ側がイメージしやすくなります。銘柄名を知らなくても問題ありません。</p>
+      <a class="text-link" href="${origin}/guide/sake-tasting/#taste">初めての飲み比べで一杯目を選ぶには</a>
     </section>
 
     <section class="editorial-section editorial-faq" aria-labelledby="karakuchi-faq">
@@ -353,7 +338,10 @@ function guidePage({ origin, indexable, analyticsHead }) {
   </div>`;
 
   return pageShell({
-    origin, indexable, analyticsHead, canonicalPath, title, description, schema,
+    origin, indexable, analyticsHead, canonicalPath, title, description, faqs,
+    headline: '日本酒の「辛口」とは？日本酒度だけでは決まらない味の見方', breadcrumb: '日本酒の辛口とは',
+    about: ['日本酒', '辛口', '日本酒度', '酸度', '飲み比べ'],
+    keywords: ['日本酒 辛口', '日本酒度', '辛口とは', '甘口 辛口', '日本酒 初心者'],
     heroImage: '01-pouring',
     heroAlt: 'Chill Labo Akasakaで日本酒をグラスに注ぐ様子',
     kicker: 'SAKE GUIDE / DRY OR SWEET?',
@@ -370,4 +358,11 @@ export async function buildEditorialPages({ root, origin, indexable, analyticsHe
   await mkdir(guideDir, { recursive: true });
   await writeFile(path.join(storyDir, 'index.html'), storyPage({ origin, indexable, analyticsHead }));
   await writeFile(path.join(guideDir, 'index.html'), guidePage({ origin, indexable, analyticsHead }));
+  for (const lang of ['ja', 'en']) {
+    const guide = tastingGuide(origin, lang);
+    const directory = path.join(root, guide.canonicalPath);
+    await mkdir(directory, { recursive: true });
+    const html = pageShell({ origin, indexable, analyticsHead, ...guide });
+    await writeFile(path.join(directory, 'index.html'), html);
+  }
 }

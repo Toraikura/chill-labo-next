@@ -3,11 +3,31 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 const root = fileURLToPath(new URL('../', import.meta.url));
+const homepage = await readFile(path.join(root, 'index.html'), 'utf8');
+const origin = homepage.match(/rel="canonical" href="([^"]+)"/)[1].replace(/\/$/, '');
+const production = origin === 'https://chilllabo.tokyo';
+const tastingPaths = ['/guide/sake-tasting/', '/en/guide/sake-tasting/'];
+const expectedRobots = production ? 'index,follow,max-image-preview:large' : 'noindex,follow';
+const readGraph = html => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+function checkEditorialMeta(file, html) {
+  assert(html.includes(`<meta name="robots" content="${expectedRobots}">`), `${file}: robots directives`);
+  assert.equal(html.includes('G-GL74MVB738'), production, `${file}: production analytics`);
+}
+function checkAlternates(html, ja, en) {
+  for (const [locale, route] of [['ja', ja], ['en', en], ['x-default', ja]]) {
+    assert(html.includes(`hreflang="${locale}" href="${origin}${route}"`), `${route}: hreflang ${locale}`);
+  }
+}
+
 for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
   const html = await readFile(path.join(root, file), 'utf8');
   assert(html.includes(`<html lang="${lang}">`), `${file}: language`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file}: one H1`);
-  assert(html.includes('Japanese Sake Bar'), `${file}: descriptive title`);
+  assert(html.match(/<title>(.*?)<\/title>/)[1].includes(lang === 'ja' ? '赤坂の日本酒バー' : 'Sake Tasting in Akasaka'), `${file}: local tasting title`);
+  checkEditorialMeta(file, html);
+  checkAlternates(html, '/', '/en/');
+  assert(html.includes('href="./guide/sake-tasting/#cost"') && html.includes('id="booking"'), `${file}: guide and booking`);
+  if (lang === 'ja') assert(html.includes('href="./en/#pricing" data-track="english_pricing"'), 'English prices from Japanese home');
   assert(!/4時間|4-hour|4 hour/i.test(html), `${file}: removed old plan`);
   for (const amount of ['3,300', '6,600', '8,800', '550', '275']) assert(html.includes(amount), `${file}: missing price ${amount}`);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
@@ -22,8 +42,28 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
     assert(/width="\d+"/.test(img[0]) && /height="\d+"/.test(img[0]), `${file}: image layout dimensions`);
   }
   for (const link of html.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) assert(/rel="noopener noreferrer"/.test(link[0]), `${file}: external link rel`);
-  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
-  assert.equal(schema['@type'], 'BarOrPub');
+  const graph = readGraph(html);
+  const schema = graph.find(node => node['@type'] === 'BarOrPub');
+  const page = graph.find(node => node['@type'] === 'WebPage');
+  const site = graph.find(node => node['@type'] === 'WebSite');
+  assert.equal(site.url, origin + '/');
+  assert.equal(site.publisher['@id'], schema['@id']);
+  assert.equal(page.isPartOf['@id'], site['@id']);
+  assert.equal(page.mainEntity['@id'], schema['@id']);
+  assert.equal(page.inLanguage, lang);
+  assert.equal(page.url, schema.url);
+  assert.equal(schema.hasMenu.inLanguage, lang);
+  const items = schema.hasMenu.hasMenuItem;
+  assert.deepEqual(items.map(item => item.offers.price), [3300, 6600, 8800]);
+  for (const [index, item] of items.entries()) {
+    assert.equal(item.offers.priceCurrency, 'JPY');
+    assert.equal(item.offers.url, schema.url + (index ? '#courses' : '#pricing'));
+    const terms = lang === 'ja' ? /2〜16名様.*月〜金.*2日前/ : /2–16 guests.*Monday–Friday.*2 days ahead/;
+    assert(index ? terms.test(item.description) : /275/.test(item.description), `${file}: price conditions`);
+  }
+  const oden = lang === 'ja' ? 'おでんは営業日毎日ご用意しています。' : 'Oden is available every day we’re open.';
+  assert.equal(html.split('<body')[1].split(oden).length - 1, 2, `${file}: oden in food and FAQ`);
+  assert(schema.additionalProperty.some(item => item.value === oden), `${file}: oden in structured data`);
   assert.equal(schema.telephone, '+81-80-8700-8528');
   const lunchHours = schema.openingHoursSpecification.filter(hours => hours.opens === '11:00');
   assert.equal(lunchHours.length, 2, `${file}: separate weekday and Wednesday lunch schedules`);
@@ -50,8 +90,6 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
   } else {
     assert(!html.includes('googletagmanager.com/gtag/js'), `${file}: preview must not send production analytics`);
   }
-  for (const locale of ['ja', 'en', 'x-default']) assert(html.includes(`hreflang="${locale}"`));
-  if (canonical.includes('github.io')) assert(html.includes('content="noindex,follow"'), 'Preview must remain noindex');
   assert(await stat(path.join(root, file)).then(s => s.size < 100_000), `${file}: HTML size budget`);
   console.log(`PASS ${file}: metadata, prices, structured data, anchors, assets`);
 }
@@ -59,7 +97,6 @@ console.log('Static publication checks passed. Browser/device QA is separate.');
 const siteJs = await readFile(path.join(root, 'assets/js/site.js'), 'utf8');
 assert(siteJs.includes("window.gtag('event'"), 'site.js: tracked intent events must be sent to GA4');
 assert(siteJs.includes('link.dataset.track'), 'site.js: data-track events must be wired');
-const homepage = await readFile(path.join(root, 'index.html'), 'utf8');
 for (const eventName of ['reservation_outbound', 'maps_outbound', 'course_outbound', 'tabelog_outbound', 'line_outbound', 'gnavi_outbound', 'phone_click']) {
   assert(homepage.includes(`data-track="${eventName}"`), `index.html: missing ${eventName}`);
 }
@@ -69,11 +106,18 @@ assert(homepage.includes('https://r.gnavi.co.jp/plan/7094n0su0000/plan-reserve/p
 for (const file of ['index.html', 'en/index.html', 'privacy/index.html', 'en/privacy/index.html']) {
   assert(!/tablecheck/i.test(await readFile(path.join(root, file), 'utf8')), `${file}: retired booking provider must be absent`);
 }
-const origin = homepage.match(/rel="canonical" href="([^"]+)"/)[1].replace(/\/$/, '');
-for (const [route, target, lang] of [['sakebar_chilllaboakasaka', '/en/', 'en'], ['archives/129', '/', 'ja'], ['archives/132', '/en/', 'en'], ['page/2', '/', 'ja'], ['archives/689', '/story/', 'ja'], ['archives/709', '/guide/sake-karakuchi/', 'ja']]) {
+for (const [route, target, lang] of [
+  ['sakebar_chilllaboakasaka', '/en/', 'en'], ['archives/129', '/', 'ja'],
+  ['archives/132', '/en/', 'en'], ['page/2', '/', 'ja'],
+  ['archives/689', '/story/', 'ja'], ['archives/709', '/guide/sake-karakuchi/', 'ja'],
+  ['home', '/', 'ja'], ['access', '/#access', 'ja'], ['contact', '/#access', 'ja'],
+  ['archives/tag/日本酒飲み比べ', tastingPaths[0], 'ja'],
+  ['archives/tag/日本酒飲み放題', tastingPaths[0] + '#cost', 'ja'],
+  ['archives/tag/飲み放題', tastingPaths[0] + '#cost', 'ja'],
+]) {
   const html = await readFile(path.join(root, route, 'index.html'), 'utf8');
   assert(html.includes(`<html lang="${lang}">`), `${route}: legacy language`);
-  assert(html.includes(`rel="canonical" href="${origin}${target}"`), `${route}: wrong destination`);
+  assert(html.includes(`rel="canonical" href="${origin}${target.split('#')[0]}"`), `${route}: wrong destination`);
   assert(html.includes(`<meta http-equiv="refresh" content="0;url=${origin}${target}">`), `${route}: immediate meta redirect`);
   assert(html.includes('noindex,follow'), `${route}: legacy page must be noindex`);
   assert(!html.includes('<noscript><meta http-equiv="refresh"'), `${route}: redirect must not depend on noscript`);
@@ -86,8 +130,7 @@ for (const [file, expectedPath, needsFaq] of [
   assert(html.includes('<html lang="ja">'), `${file}: language`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file}: one H1`);
   assert(html.includes(`rel="canonical" href="${origin}${expectedPath}"`), `${file}: canonical`);
-  assert(html.includes('content="index,follow"') === (origin === 'https://chilllabo.tokyo'), `${file}: indexability follows production mode`);
-  assert(html.includes('G-GL74MVB738') === (origin === 'https://chilllabo.tokyo'), `${file}: analytics only in production`);
+  checkEditorialMeta(file, html);
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert(Array.isArray(schema['@graph']), `${file}: schema graph`);
   assert(schema['@graph'].some(node => node['@type'] === 'Article'), `${file}: Article schema`);
@@ -102,12 +145,41 @@ for (const [file, expectedPath, needsFaq] of [
   }
   assert(await stat(path.join(root, file)).then(s => s.size < 100_000), `${file}: HTML size budget`);
 }
+for (const [index, route] of tastingPaths.entries()) {
+  const file = route.slice(1) + 'index.html';
+  const html = await readFile(path.join(root, file), 'utf8');
+  const lang = index ? 'en' : 'ja';
+  checkEditorialMeta(file, html);
+  checkAlternates(html, ...tastingPaths);
+  assert(html.includes(`<html lang="${lang}">`));
+  assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file}: one H1`);
+  assert(html.includes(`rel="canonical" href="${origin}${route}"`), `${file}: canonical`);
+  const graph = readGraph(html);
+  const article = graph.find(node => node['@type'] === 'Article');
+  assert.equal(article.mainEntityOfPage, origin + route);
+  assert.equal(article.inLanguage, lang);
+  assert.equal(graph.find(node => node['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, article.mainEntityOfPage);
+  const amounts = [...html.matchAll(/<td>¥?([\d,]+)円?<\/td>/g)].map(match => Number(match[1].replaceAll(',', '')));
+  assert.deepEqual(amounts, [3300, 6600, 3575, 7150, 3850, 7700, 4400, 8800], `${file}: tasting totals`);
+  assert(html.includes(index ? 'Oden is available every day we’re open.' : 'おでんは営業日毎日ご用意しています。'), `${file}: daily oden`);
+  assert(html.includes(index ? '2–16 guests, Monday–Friday, with booking at least 2 days ahead' : '2〜16名様、月〜金、2日前まで'), `${file}: food course conditions`);
+  for (const id of ['cost', 'taste', 'food', 'visit']) assert(html.includes(`id="${id}"`) && html.includes(`href="#${id}"`));
+  for (const anchor of ['booking', 'courses', 'access']) assert(html.includes(`href="${origin}${index ? '/en/' : '/'}#${anchor}"`));
+  assert(Buffer.byteLength(html) < 100_000, `${file}: HTML size budget`);
+}
 const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
-for (const pathName of ['/', '/en/', '/story/', '/guide/sake-karakuchi/']) {
-  assert(sitemap.includes(`<loc>${origin}${pathName}</loc>`), `sitemap missing ${pathName}`);
+const routes = ['/', '/en/', '/story/', '/guide/sake-karakuchi/', ...tastingPaths, '/privacy/', '/en/privacy/'];
+const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+assert.deepEqual(locations.sort(), routes.map(route => origin + route).sort(), 'sitemap has exactly the public canonicals');
+for (const route of routes) {
+  const html = await readFile(path.join(root, route, 'index.html'), 'utf8');
+  assert(html.includes(`rel="canonical" href="${origin}${route}"`), `${route}: self-canonical`);
+  if (route.endsWith('/privacy/')) continue;
+  const node = readGraph(html).find(node => ['WebPage', 'Article'].includes(node['@type']));
+  assert.match(node.dateModified, /^\d{4}-\d{2}-\d{2}$/);
+  assert(sitemap.includes(`<loc>${origin}${route}</loc><lastmod>${node.dateModified}</lastmod>`), `${route}: lastmod`);
 }
-if (origin === 'https://chilllabo.tokyo') {
-  for (const file of ['index.html', 'en/index.html', 'story/index.html', 'guide/sake-karakuchi/index.html']) assert((await readFile(path.join(root, file), 'utf8')).includes('content="index,follow"'), `${file}: production must be indexable`);
-  assert((await readFile(path.join(root, 'robots.txt'), 'utf8')).includes('Sitemap: https://chilllabo.tokyo/sitemap.xml'));
-}
-console.log('Legacy route, editorial page and production-mode checks passed.');
+const robots = await readFile(path.join(root, 'robots.txt'), 'utf8');
+assert(robots.includes('User-agent: *\nAllow: /') && robots.includes('User-agent: GPTBot\nDisallow: /'), 'Search access and GPTBot opt-out');
+assert.equal(robots.includes('Sitemap: https://chilllabo.tokyo/sitemap.xml'), production);
+console.log('Legacy routes, tasting guides, editorial pages and sitemap checks passed.');

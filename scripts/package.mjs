@@ -2,12 +2,13 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { pageDates } from './page-dates.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = path.join(root, '_site');
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-for (const item of ['index.html', 'en', 'privacy', 'chappy', 'pos-backup', 'story', 'guide', 'assets', '404.html', '.nojekyll', 'robots.txt', 'sitemap.xml', 'sakebar_chilllaboakasaka', 'archives', 'page']) {
+for (const item of ['index.html', 'en', 'privacy', 'chappy', 'pos-backup', 'story', 'guide', 'assets', '404.html', '.nojekyll', 'robots.txt', 'sitemap.xml', 'sakebar_chilllaboakasaka', 'home', 'access', 'contact', 'archives', 'page']) {
   await cp(path.join(root, item), path.join(output, item), { recursive: true });
 }
 
@@ -50,6 +51,10 @@ async function versionHtml(directory) {
   }
 }
 await versionHtml(output);
-if (updatedPages < 4) throw new Error('Expected fingerprinted styles on all four public pages');
+for (const route of Object.keys(pageDates)) {
+  const html = await readFile(path.join(output, route, 'index.html'), 'utf8');
+  if (!html.includes(manifest['assets/css/styles.css'])) throw new Error(`Missing versioned styles on ${route}`);
+  if (html.includes('assets/js/site.js')) throw new Error(`Unversioned site script on ${route}`);
+}
 await writeFile(path.join(output, 'assets/asset-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`Packaged public files in _site/; fingerprinted assets on ${updatedPages} pages`);

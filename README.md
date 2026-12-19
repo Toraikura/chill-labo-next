@@ -1,6 +1,6 @@
 # Chill Labo Akasaka — OPEN HOUSE
 
-実写を中心にした日英の静的サイト。2Fの飲み比べ・料金・予約を入口に、料理付きコース、準備中の1F Bottle Shop、SAKE ART TOKYO、FERMENTATION PLAYGROUNDへつなぎます。
+赤坂4-3-27の1階にある日本酒バーの日英公式サイトです。飲み比べ、料理付きコース、営業時間、予約方法とアクセスを案内します。
 
 本番：日本語 https://chilllabo.tokyo/ ／ English https://chilllabo.tokyo/en/
 エバーグリーン：Story https://chilllabo.tokyo/story/ ／ Sake Guide https://chilllabo.tokyo/guide/sake-karakuchi/
@@ -20,9 +20,11 @@ npm run package
 ```
 
 - `scripts/build.mjs`：日英共通の本文・リンク・メタ情報の編集元。`index.html`、`en/index.html`、`404.html`、`robots.txt`、`sitemap.xml`と旧URLの互換案内を生成します。生成HTMLだけの手修正は次のビルドで失われます。
-- `scripts/editorial.mjs`：検索・AI検索向けのエバーグリーン記事 `/story/` と `/guide/sake-karakuchi/` を生成します。旧WordPress記事689/709を現行の店舗情報と根拠に合わせて再構成し、古い統計値や古い店舗情報は持ち込みません。
+- `scripts/tasting.mjs` で飲み比べと料理付きコースの税込料金、おでんの提供日を管理します。日英トップ、FAQ、メニューの構造化データ、記事の料金例が参照します。
+- `scripts/editorial.mjs` で `/story/`、`/guide/sake-karakuchi/` と記事の共通部分を生成します。`scripts/tasting-guide.mjs` は `/guide/sake-tasting/` と `/en/guide/sake-tasting/` の料金例や注文方法を担当します。
+- `scripts/page-dates.mjs` は記事とトップの更新日をサイトマップと構造化データで共有します。内容が変わったページだけ更新します。
 - `scripts/build-production.mjs`：本番ドメインと検索許可を指定するローカル生成用入口。`npm run build:production` で実行でき、DNSやPagesの設定は変更しません。
-- `scripts/legacy.mjs`：旧英語・旧案内ページなど4経路の静的互換ページを生成します。HTTP 301転送ではありません。
+- `scripts/legacy.mjs` で旧URLの静的な移転案内を生成します。HTTP 301は別途サーバー側で設定します。
 - `assets/css/styles.css`：レイアウト・配色・レスポンシブ表示。
 - `assets/js/site.js`：メニュー、閲覧位置を引き継ぐ言語切替、予約文のコピー、スマホ固定CTA。
 - `assets/images/`、`assets/fonts/`：同じサイトから配信する画像・フォント。提供実写とSATラベルをローカルWebPで使用し、WordPressの画像URLへの依存は解消しています。
@@ -37,11 +39,11 @@ python3 -m http.server 8080
 
 ## 表示内容と予約先
 
-- 通常の飲み比べ：最初の1時間3,300円／自動延長30分550円、各1人税込。旧4時間プランは廃止し、掲載していません。
-- 料理付き：2時間6,600円／3時間8,800円、各1人税込。2〜10名、月〜金、2日前までに予約。料理は人数分を大皿で提供し、10名は電話問い合わせ。2時間だけで確認した追加料理の締切・退店案内を3時間へ流用しません。
-- 通常予約は[Instagram公式プロフィール](https://www.instagram.com/CHILLLABOTOKYO/)からDMへ。直DMリンクではありません。電話・[Google Maps](https://maps.app.goo.gl/GPKRcTt7F3grPJck7)も併記します。
-- コースは[TableCheckの日本語店舗入口](https://www.tablecheck.com/ja/chilllabo-tokyo)へ。英語ページでは日本語のコース詳細へ進むことを明記。クリック・DM表示を予約成立と扱いません。
-- 1Fは準備中。営業開始・在庫・商品価格は表示しません。第三の酒は自分たちで田植え・稲刈りをした米を使用するという事実まで。未公開の制作記録へのリンクは作りません。
+- 飲み比べは最初の1時間が1名3,300円、以降は15分ごとに275円で自動延長です。税込、料理別、チャージなしです。
+- 単品のみのチャージは平日1名550円（税込）、土日無料です。おでんは営業日毎日提供します。
+- 料理付きコースは2時間6,600円、3時間8,800円（各1名税込）。月〜金の2〜16名で、2日前までの予約が必要です。
+- 予約先はLINE、Instagram DM、食べログ、ぐるなびです。LINEとDMは返信後に確定します。17名以上、貸切、当日16時以降の予約は電話で相談を受けます。
+- バーは1階25席です。お子様連れはランチを含む営業時間内の17時まで利用できます。お客様用コンセントはありません。
 - SATのトップページとPLAYGROUNDの香り・米への出発リンクを実装。他サイト側からChill Laboへの帰り道の追加・修正は別作業です。
 
 ## 検索と配信設定
@@ -55,7 +57,7 @@ python3 -m http.server 8080
 | `GA_MEASUREMENT_ID` | 本番 `https://chilllabo.tokyo` だけで使用。未指定時は `G-GL74MVB738`。GitHub previewでは送信しない |
 | canonical / hreflang | 設定したoriginから日英の自己参照canonicalと相互の言語URLを生成 |
 | robots.txt | `GPTBot` は `Disallow: /`、その他は `Allow: /`。本番の検索許可時のみSitemap行を追加 |
-| sitemap.xml | 設定したoriginの `/`、`/en/`、`/story/`、`/guide/sake-karakuchi/` を生成 |
+| sitemap.xml | 日英トップ、日英飲み比べガイド、ストーリー、辛口ガイド、日英プライバシーポリシーの8 URL。旧URLや404は除外 |
 
 GitHubのプロジェクト配下の `robots.txt` を、ドメインルートのクローラー制御と同一視しません。確認用公開の検索除外はHTMLの `noindex` で示します。GoogleやAIサービスの到達・掲載・引用を確認したという意味ではありません。
 
@@ -75,6 +77,10 @@ npm run package
 
 | 旧経路 | 互換案内先 |
 |---|---|
+| `/home/` | `/` |
+| `/access/`、`/contact/` | `/#access` |
+| `/archives/tag/日本酒飲み比べ/` | `/guide/sake-tasting/` |
+| `/archives/tag/日本酒飲み放題/`、`/archives/tag/飲み放題/` | `/guide/sake-tasting/#cost` |
 | `/sakebar_chilllaboakasaka` | `/en/` |
 | `/archives/129` | `/` |
 | `/archives/132` | `/en/` |
@@ -90,10 +96,14 @@ Cloudflare Single Redirectsでは旧URLをHTTP 301へ正規化しています。
 
 DNS・TLS・HTTPS強制と、HTTPルート `/` のHTTPSへの301転送は実測済みです。Cloudflare SSL/TLSはFull、Universal SSL / TLS 1.3 / Automatic HTTPS Rewritesは有効。正確な設定値・観測時刻・最終記録欄は[GO_LIVE.md](GO_LIVE.md)も参照してください。
 
-## 検証の範囲
+## 初回公開時の検証記録
 
 本番向けの静的検査とActionsは成功済みです。通常DNS＋TLSで取得した日英HTMLと全15素材は本番bundleと全バイト一致し、robots・sitemap・canonical・hreflang、旧4経路の静的互換、廃止4記事のHTTP 404を確認しました。SAT・PLAYGROUND・AROMA LABO・RICE LINEAGEへの到達も確認済みです。
 
 実ブラウザーでは390px幅の日英表示、画像5枚、閲覧位置を引き継ぐ言語切替、メニュー・アクセス移動、2時間コースの料理展開、英語予約文コピーの成功表示を確認しました。クリップボード内容の読戻し成功は未確認です。HTTPルート `/` のHTTPSへの301転送も実測済みです。実機iPhone、検索順位、AIによる引用、予約成立・売上への効果は未検証です。
 
-架空のレビューや評価点は載せず、口コミはGoogle Mapsへ案内します。2026-10-02から本番ドメインだけGA4（`G-GL74MVB738`）を読み込み、ページ閲覧に加えて、Instagram予約導線・Google Maps・TableCheck・電話・関連サイトなどの `data-track` 付き導線を明示イベントとして送信します。クリックは予約成立や来店完了とは扱いません。GA4導入前のアクセス履歴は遡って復元できません。
+## 検索と来店導線の計測
+
+本番ドメインでのみGA4を読み込みます。日本語トップから英語料金への移動は `english_pricing`、飲み比べガイドへの移動は `tasting_guide` と `tasting_examples`、ガイドから予約案内への移動は `guide_to_booking` で追えます。既存の予約先へのクリックとは分けて確認します。予約成立や来店の確認には別途店舗の記録が必要です。
+
+公開後は日英のページごとに、Search Consoleの通常検索と生成AIの表示回数・クリック数を分けて比較します。検索順位、AIでの引用、予約数の改善はローカル検査の対象外です。

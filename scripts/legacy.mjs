@@ -2,6 +2,12 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const legacyRoutes = [
+  ['home', '/', 'ja'],
+  ['contact', '/#access', 'ja'],
+  ['access', '/#access', 'ja'],
+  ['archives/tag/日本酒飲み比べ', '/guide/sake-tasting/', 'ja'],
+  ['archives/tag/日本酒飲み放題', '/guide/sake-tasting/#cost', 'ja'],
+  ['archives/tag/飲み放題', '/guide/sake-tasting/#cost', 'ja'],
   ['sakebar_chilllaboakasaka', '/en/', 'en'],
   ['archives/129', '/', 'ja'],
   ['archives/132', '/en/', 'en'],
@@ -26,8 +32,9 @@ const escapeHtml = value => String(value)
   .replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;');
 
-function renderLegacy(destination, lang) {
+function renderLegacy(destination, lang, mapSections) {
   const href = escapeHtml(destination);
+  const canonical = escapeHtml(destination.split('#')[0]);
   const scriptDestination = JSON.stringify(destination).replaceAll('<', '\\u003c');
   const english = lang === 'en';
   const title = english ? 'Page moved | Chill Labo Akasaka' : 'ページが移動しました | Chill Labo Akasaka';
@@ -37,7 +44,7 @@ function renderLegacy(destination, lang) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow">
-<link rel="canonical" href="${href}">
+<link rel="canonical" href="${canonical}">
 <meta http-equiv="refresh" content="0;url=${href}">
 <title>${title}</title>
 <script>
@@ -47,7 +54,9 @@ function renderLegacy(destination, lang) {
   let previousHash = '';
   try { previousHash = decodeURIComponent(window.location.hash.slice(1)); } catch {}
   const mappedHash = Object.prototype.hasOwnProperty.call(hashes, previousHash) ? hashes[previousHash] : '';
-  window.location.replace(destination + (mappedHash ? '#' + mappedHash : ''));
+  const target = new URL(destination);
+  if (!target.hash && mappedHash && ${mapSections}) target.hash = mappedHash;
+  window.location.replace(target.href);
 })();
 </script>
 <style>body{font-family:system-ui,sans-serif;line-height:1.7;max-width:40rem;margin:4rem auto;padding:0 1.25rem;color:#302029;background:#faf8f0}a{display:inline-block;padding:.75rem 0;color:inherit;text-underline-offset:.2em}a:focus-visible{outline:2px solid currentColor;outline-offset:4px}</style>
@@ -77,6 +86,6 @@ export async function buildLegacy({ root, origin }) {
   for (const [route, target, lang] of legacyRoutes) {
     const directory = path.join(root, route);
     await mkdir(directory, { recursive: true });
-    await writeFile(path.join(directory, 'index.html'), renderLegacy(base + target, lang));
+    await writeFile(path.join(directory, 'index.html'), renderLegacy(base + target, lang, target === '/' || target === '/en/'));
   }
 }
