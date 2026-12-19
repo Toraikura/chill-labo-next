@@ -65,7 +65,7 @@ export function tastingGuide(origin, lang) {
 
   return {
     lang, paths, canonicalPath: paths[lang], title, description, body,
-    datePublished: '2026-12-19',
+    datePublished: '2026-12-20',
     headline: t('初めての日本酒飲み比べ', 'Your first sake tasting at Chill Labo Akasaka'),
     jumpLinks: `<nav class="tasting-links" aria-label="${t('このページの目次', 'On this page')}">
         <a href="#cost">${t('料金例', 'Prices')}</a>
