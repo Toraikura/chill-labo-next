@@ -83,7 +83,19 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
   assert(html.includes(lang === 'ja' ? '土日祝休み／年内最終12月25日' : 'closed weekends and public holidays; last lunch of 2026: Dec 25'), `${file}: visible lunch closures and final date`);
   assert(html.includes(lang === 'ja' ? 'ランチは売り切れ次第終了します。' : 'Lunch service ends when sold out.'), `${file}: lunch availability`);
   const yearend = schema.specialOpeningHoursSpecification;
-  assert(yearend.some(hours => hours.validFrom === '2026-12-26' && hours.validThrough === '2026-12-30' && hours.opens === '17:00' && hours.closes === '23:00'), `${file}: year-end override`);
+  assert.deepEqual(yearend.map(({ validFrom, validThrough, opens, closes }) => [validFrom, validThrough, opens, closes]), [
+    ['2026-12-26', '2026-12-30', '17:00', '23:00'],
+    ['2026-12-31', '2027-01-03', '00:00', '00:00'],
+    ['2027-01-09', '2027-01-11', '00:00', '00:00'],
+  ], `${file}: year-end bar and both closure periods, without assuming January lunch`);
+  const visits = html.split('id="hours"')[1]?.split('id="booking"')[0] || '';
+  const weekendFAQ = html.split('id="faq"')[1]?.split('href="#hours"')[0].split('<details>').pop() || '';
+  for (const date of lang === 'ja'
+    ? ['2026年12月26日〜30日', '17:00〜23:00', '12月31日〜2027年1月3日', '1月9日〜11日', '休業']
+    : ['Dec 26–30, 2026', '17:00–23:00', 'Dec 31, 2026–Jan 3, 2027', 'Jan 9–11, 2027', 'Closed']) {
+    assert(visits.includes(date) && weekendFAQ.includes(date), `${file}: holiday hours in Visit and weekend FAQ: ${date}`);
+  }
+  assert(visits.includes(lang === 'ja' ? '1月4日（月）のバー営業は17:00〜23:00' : 'Bar service on Monday, Jan 4, is 17:00–23:00'), `${file}: New Year reopening is bar service`);
   assert(!schema.aggregateRating && !schema.review && !schema.geo, `${file}: no unverified rating or coordinates`);
   const canonical = html.match(/rel="canonical" href="([^"]+)"/)[1];
   assert.equal(schema.url, canonical);
@@ -125,6 +137,10 @@ for (const [route, target, lang] of [
   assert(html.includes(`rel="canonical" href="${origin}${target.split('#')[0]}"`), `${route}: wrong destination`);
   assert(html.includes(`<meta http-equiv="refresh" content="0;url=${origin}${target}">`), `${route}: immediate meta redirect`);
   assert(html.includes('noindex,follow'), `${route}: legacy page must be noindex`);
+  if (target === '/' || target === '/en/') {
+    const hashes = JSON.parse(html.match(/const hashes = (\{.*?\});/)[1]);
+    for (const id of ['hours', 'booking']) assert.equal(hashes[id], id, `${route}: keep #${id} on the new homepage`);
+  }
   assert(!html.includes('<noscript><meta http-equiv="refresh"'), `${route}: redirect must not depend on noscript`);
 }
 for (const [file, expectedPath, needsFaq] of [

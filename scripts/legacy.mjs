@@ -21,7 +21,8 @@ const legacyHashes = {
   'nearby-hotels': 'access',
   experience: 'experience',
   food: 'courses',
-  hours: 'access',
+  hours: 'hours',
+  booking: 'booking',
   about: 'discover',
   faq: 'faq',
 };
