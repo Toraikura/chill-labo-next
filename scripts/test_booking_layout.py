@@ -16,6 +16,7 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 WIDTHS = (320, 375, 390, 430, 600, 768, 900, 901, 1024, 1440)
+SHORT_SCREENS = {320: [(320, 568), (568, 320)], 375: [(375, 667)], 390: [(844, 390)]}
 PROVIDERS = {'line_outbound', 'reservation_outbound', 'tabelog_outbound', 'gnavi_outbound'}
 
 
@@ -55,11 +56,20 @@ def panel_check(page, selector, label):
     chooser.locator('summary').click()
     panel = chooser.locator('.booking-chooser-panel')
     assert panel.is_visible(), f'{label}: chooser did not open'
+    page.wait_for_function("s => document.querySelector(s).hasAttribute('data-side')", arg=selector, timeout=2500)
     box = panel.bounding_box()
     assert box['x'] >= -1 and box['x'] + box['width'] <= page.viewport_size['width'] + 1, f'{label}: panel exceeds viewport {box}'
     assert set(panel.locator('[data-track]').evaluate_all('(els)=>els.map(e=>e.dataset.track)')) == PROVIDERS, f'{label}: missing provider'
+    # Do not use Playwright's auto-scrolling click to decide whether a link is reachable on first open.
+    clipped = panel.locator('a').evaluate_all("""links => links.filter(link => {
+        const r = link.getBoundingClientRect();
+        return r.top < document.querySelector('.site-header').getBoundingClientRect().bottom ||
+          r.bottom > innerHeight || !link.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+    }).map(link => link.dataset.track)""")
+    assert not clipped, f'{label}: covered or clipped providers {clipped}, panel {box}'
     page.keyboard.press('Escape')
     assert not chooser.evaluate('(el)=>el.open'), f'{label}: Escape did not close chooser'
+    assert chooser.locator('summary').evaluate('el=>el===document.activeElement'), f'{label}: focus not restored'
 
 
 def main():
@@ -111,10 +121,29 @@ def main():
                         else:
                             assert set(desktop.locator('[data-track]').evaluate_all('(els)=>els.map(e=>e.dataset.track)')) >= PROVIDERS
                     if mobile:
+                        assert page.evaluate("qaGA.filter(e=>e[1]==='booking_menu_open').length") == 4, f'{label}: menu open events'
+                        if width in SHORT_SCREENS:
+                            for w, h in SHORT_SCREENS[width]:
+                                page.set_viewport_size({'width': w, 'height': h})
+                                page.evaluate('scrollTo(0,0)')
+                                panel_check(page, '.service-strip .booking-chooser', f'{label} {w}×{h}')
+                                if w > h:
+                                    page.locator('.mobile-menu>summary').click()
+                                    nav = page.locator('.mobile-menu nav')
+                                    assert nav.evaluate("""el => {
+                                        el.scrollTop = el.scrollHeight;
+                                        const last = el.querySelector('.mobile-menu-booking a:last-child');
+                                        const r = last.getBoundingClientRect();
+                                        return r.bottom <= innerHeight &&
+                                          last.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+                                    }"""), f'{label}: last booking link unreachable in landscape'
+                                    page.keyboard.press('Escape')
+                            page.set_viewport_size({'width': width, 'height': 844})
                         summary = page.locator('.service-strip .booking-chooser>summary')
                         summary.click()
                         page.locator('.service-strip .booking-chooser-panel [data-track=line_outbound]').click()
                         assert page.evaluate("qaGA.filter(e=>e[0]==='event'&&e[1]==='line_outbound').length") == 1, f'{label}: GA4 double or missing event'
+                        assert page.evaluate("qaGA.find(e=>e[1]==='line_outbound')[2].placement === 'service-strip'"), f'{label}: booking placement'
                         assert page.evaluate("qaClarity.filter(e=>e[1]==='line_outbound').length") == 1, f'{label}: Clarity double or missing event'
                         assert not page.locator('.service-strip .booking-chooser').evaluate('(el)=>el.open')
                         page.set_viewport_size({'width': width, 'height': 600})

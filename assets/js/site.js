@@ -49,7 +49,9 @@
   const visibleActions = new Set();
   let passedStrip = false;
   const updateSticky = () => {
-    if (sticky) sticky.hidden = !mobile.matches || !passedStrip || visibleActions.size > 0 || menu?.open;
+    if (!sticky) return;
+    sticky.hidden = !mobile.matches || !passedStrip || visibleActions.size > 0 || menu?.open;
+    if (sticky.hidden) sticky.querySelector('.booking-chooser[open]')?.removeAttribute('open');
   };
   if (sticky && strip && 'IntersectionObserver' in window) {
     const actionObserver = new IntersectionObserver(entries => {
@@ -78,14 +80,48 @@
       window.clarity('event', eventName);
     }
   };
+  const placement = element => {
+    const area = element.closest('#booking, section, header, aside, footer');
+    return area?.id || area?.classList[0] || 'page';
+  };
   document.querySelectorAll('[data-track]').forEach(link => {
     link.addEventListener('click', () => {
-      sendAnalytics(link.dataset.track, { link_url: link.href });
+      sendAnalytics(link.dataset.track, { link_url: link.href, placement: placement(link) });
     });
   });
 
   const bookingChoosers = [...document.querySelectorAll('.booking-chooser')];
+  const header = document.querySelector('.site-header');
+  const positionChooser = chooser => {
+    chooser.classList.remove('is-compact');
+    delete chooser.dataset.side;
+    chooser.style.removeProperty('--booking-room');
+    if (!chooser.open || !mobile.matches || !chooser.getClientRects().length) return;
+    const trigger = chooser.querySelector('summary').getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const top = viewport?.offsetTop ?? 0;
+    // Allow 8px between trigger and panel and 4px at the viewport edge.
+    const above = trigger.top - Math.max(top, header.getBoundingClientRect().bottom) - 12;
+    const below = top + (viewport?.height ?? innerHeight) - trigger.bottom - 12;
+    const height = chooser.querySelector('.booking-chooser-panel').offsetHeight;
+    const up = below < height && above > below;
+    const room = Math.floor(up ? above : below);
+    chooser.dataset.side = up ? 'above' : 'below';
+    chooser.classList.toggle('is-compact', room < height);
+    chooser.style.setProperty('--booking-room', Math.max(44, room) + 'px');
+  };
+  const resizeChooser = () => {
+    for (const chooser of bookingChoosers) if (chooser.open) positionChooser(chooser);
+  };
+  if (bookingChoosers.length) {
+    window.addEventListener('resize', resizeChooser);
+    window.visualViewport?.addEventListener('resize', resizeChooser);
+  }
   bookingChoosers.forEach(chooser => {
+    chooser.addEventListener('toggle', () => {
+      positionChooser(chooser);
+      if (chooser.open) sendAnalytics('booking_menu_open', { placement: placement(chooser) });
+    });
     chooser.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { chooser.open = false; }));
   });
   document.addEventListener('click', event => {
@@ -94,6 +130,11 @@
     });
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') bookingChoosers.forEach(chooser => { chooser.open = false; });
+    if (event.key !== 'Escape') return;
+    bookingChoosers.forEach(chooser => {
+      if (!chooser.open) return;
+      chooser.open = false;
+      chooser.querySelector('summary').focus({ preventScroll: true });
+    });
   });
 })();

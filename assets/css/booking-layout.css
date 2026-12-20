@@ -49,6 +49,41 @@
     top:auto;
     bottom:calc(100% + 8px);
   }
+  /* Keep native details usable without JS. Measured menus can open either way. */
+  .booking-chooser[data-side] .booking-chooser-panel {
+    max-height:var(--booking-room);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .booking-chooser[data-side=above] .booking-chooser-panel {
+    top:auto;
+    bottom:calc(100% + 8px);
+  }
+  .booking-chooser[data-side=below] .booking-chooser-panel {
+    top:calc(100% + 8px);
+    bottom:auto;
+  }
+  .booking-chooser.is-compact .booking-chooser-panel {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:3px;
+  }
+  .booking-chooser.is-compact .booking-chooser-link {
+    min-height:44px;
+    gap:3px;
+    padding:4px 6px;
+    line-height:1.25;
+    text-align:left;
+  }
+  .booking-chooser.is-compact .booking-chooser-link:nth-child(odd) {
+    border-right:1px solid rgba(48,32,41,.12);
+  }
+  .booking-chooser.is-compact .booking-chooser-link:nth-child(n+3) {
+    border-bottom:0;
+  }
+  .booking-chooser-panel a:focus-visible {
+    outline-offset:-3px;
+  }
 }
 @media(max-width:600px) {
   .service-inner .booking-chooser-panel {

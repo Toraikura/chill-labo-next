@@ -170,6 +170,17 @@ for (const [index, route] of tastingPaths.entries()) {
   assert(html.includes(index ? '2–16 guests, Monday–Friday, with booking at least 2 days ahead' : '2〜16名様、月〜金、2日前まで'), `${file}: food course conditions`);
   for (const id of ['cost', 'taste', 'food', 'visit']) assert(html.includes(`id="${id}"`) && html.includes(`href="#${id}"`));
   for (const anchor of ['booking', 'courses', 'access']) assert(html.includes(`href="${origin}${index ? '/en/' : '/'}#${anchor}"`));
+  const home = index ? await readFile(path.join(root, 'en/index.html'), 'utf8') : homepage;
+  const visit = html.split('id="visit"')[1].split('</section>')[0];
+  for (const track of ['line_outbound', 'reservation_outbound', 'tabelog_outbound', 'gnavi_outbound', 'phone_click']) {
+    const linksFor = source => [...source.matchAll(/<a href="([^"]+)"[^>]*data-track="([^"]+)"[^>]*>/g)]
+      .filter(match => match[2] === track).map(match => match[1]);
+    assert.deepEqual(linksFor(visit), [linksFor(home)[0]], `${file}: direct booking link ${track}`);
+  }
+  assert(visit.includes(index ? 'confirmed when our staff replies' : 'スタッフの返信で予約が確定'));
+  assert(visit.includes(index ? 'after 16:00 JST' : '当日16時以降'));
+  assert(html.includes('href="#visit" data-track="guide_booking_options"'));
+  for (const link of visit.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) assert(link[0].includes('rel="noopener noreferrer"'));
   assert(Buffer.byteLength(html) < 100_000, `${file}: HTML size budget`);
 }
 const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
