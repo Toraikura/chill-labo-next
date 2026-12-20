@@ -101,7 +101,7 @@ ${analyticsHead}
   </a>
   <nav class="desktop-nav" aria-label="${en ? 'Main navigation' : 'メインナビゲーション'}">${nav}</nav>
   <div class="header-tools">
-    <a class="language-link"${paths ? '' : ' data-home-link'} href="${otherUrl}" lang="${otherLang}" hreflang="${otherLang}">${en ? '日本語' : 'English'}</a>
+    <a class="language-link" data-track="language_switch"${paths ? '' : ' data-home-link'} href="${otherUrl}" lang="${otherLang}" hreflang="${otherLang}">${en ? '日本語' : 'English'}</a>
     <details class="mobile-menu">
       <summary aria-label="${en ? 'Menu' : 'メニュー'}"><span class="menu-icon" aria-hidden="true"></span></summary>
       <nav aria-label="${en ? 'Mobile navigation' : 'モバイルナビゲーション'}">

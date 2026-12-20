@@ -1290,6 +1290,10 @@ html[lang=en] .house h2 {
     top:100%;
     right:0;
     left:0;
+    max-height:calc(100vh - 100%);
+    max-height:calc(100dvh - 100%);
+    overflow-y:auto;
+    overscroll-behavior:contain;
     background:var(--paper);
     padding:18px var(--gutter) 26px;
     border-block:1px solid var(--line);
@@ -1550,8 +1554,14 @@ html[lang=en] .house h2 {
     gap:7px;
   }
   .header-tools>.language-link {
-    font-size:11px;
-    padding-left:12px;
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    min-width:44px;
+    font-size:13px;
+    font-weight:700;
+    padding-inline:8px;
+    border:1px solid var(--line);
   }
   .mobile-menu>summary {
     width:40px;
@@ -1590,7 +1600,7 @@ html[lang=en] .house h2 {
     line-height:1.7;
     letter-spacing:0;
     margin-top:16px;
-    max-width:190px;
+    max-width:16em;
   }
   .service-inner {
     display:flex;
@@ -2131,7 +2141,7 @@ html[lang=en] .house h2 {
   }
   .hero-lead {
     font-size:12px;
-    max-width:160px;
+    max-width:16em;
   }
   .service-inner {
     padding-inline:18px;
@@ -2594,10 +2604,53 @@ body {
   color:var(--chalk);
   border-color:var(--chalk);
 }
+.guide-providers {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  max-width:720px;
+  gap:10px;
+  margin-block:24px;
+}
+.guide-providers .button {
+  gap:8px;
+  padding:12px 8px;
+}
+.guide-providers .button:first-child,
+.guide-providers .button:hover {
+  color:var(--ink);
+  background:var(--chalk);
+}
+.guide-providers .button:first-child:hover {
+  background:var(--paper);
+}
+.guide-details {
+  display:flex;
+  gap:0 26px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+.editorial-cta a[href^="tel:"] {
+  display:inline-block;
+  font-weight:700;
+  white-space:nowrap;
+}
 .editorial-footer {
   background:var(--paper);
 }
 @media(max-width:900px) {
+  .guide-providers {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    max-width:500px;
+  }
+  .guide-providers .button {
+    padding:10px 3px;
+    font-size:12px;
+    gap:4px;
+  }
+  .guide-providers .button>span {
+    font-size:15px;
+  }
   .editorial-hero {
     grid-template-columns:1fr;
     min-height:0;
@@ -2692,5 +2745,13 @@ body {
   .editorial-cta .button {
     width:100%;
     justify-content:center;
+  }
+}
+@media(max-width:370px) {
+  .editorial-cta:has(.guide-providers) {
+    padding-inline:16px;
+  }
+  .guide-providers .button>span {
+    display:none;
   }
 }

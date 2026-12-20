@@ -1,4 +1,5 @@
 import { firstHour, extraQuarterHour, tastingCopy } from './tasting.mjs';
+import { bookingMethods, phoneLink } from './booking.mjs';
 
 export function tastingGuide(origin, lang) {
   const en = lang === 'en';
@@ -30,6 +31,7 @@ export function tastingGuide(origin, lang) {
         `たとえば、2人で90分なら合計${money(ninetyMinutes * 2)}。1人分は最初の1時間に15分の延長を2回加えた金額です。`,
         `For example, 90 minutes for two comes to ${money(ninetyMinutes * 2)}. That’s the first hour plus two 15-minute extensions for each guest.`
       )}</p>
+      <a class="text-link" href="#visit" data-track="guide_booking_options">${t('飲み比べの席を予約する', 'Book a table for sake tasting')}<span aria-hidden="true">↓</span></a>
     </section>
 
     <section class="editorial-section" id="taste" aria-labelledby="taste-heading">
@@ -54,11 +56,14 @@ export function tastingGuide(origin, lang) {
     </section>
 
     <section class="editorial-cta" id="visit" aria-labelledby="visit-heading">
-      <h2 id="visit-heading">${t('一人でも、二人でも。', 'Visiting solo or with a friend?')}</h2>
-      <p>${t('赤坂駅・赤坂見附駅から徒歩約5分。東京都港区赤坂4-3-27の1階です。お席があれば当日もご案内できます。当日16時以降のご予約はお電話でお問い合わせください。', 'Find us on the ground floor (1F) at 4-3-27 Akasaka, Minato-ku, Tokyo, about a five-minute walk from Akasaka or Akasaka-mitsuke Station. Walk-ins are welcome when seats are available. For same-day bookings after 16:00 JST, please call.')}</p>
-      <div class="actions">
-        <a class="button button-red" href="${home}#booking" data-track="guide_to_booking">${t('予約方法を見る', 'How to book')}</a>
-        <a class="button button-outline" href="${home}#access" data-track="guide_to_access">${t('営業時間と地図', 'Hours and directions')}</a>
+      <h2 id="visit-heading">${t('飲み比べのご予約', 'Book a table')}</h2>
+      <p>${t('LINEではトークに「予約」と送ってください。LINEとInstagramのDMは、スタッフの返信で予約が確定します。', 'On LINE, send “reservation” in the chat. For LINE and Instagram DM, your booking is confirmed when our staff replies.')}</p>
+      <div class="guide-providers">${bookingMethods(lang, 'button button-outline')}</div>
+      <p>${t('当日16時以降のご予約はお電話で。', 'For same-day reservations after 16:00 JST, please call ')}${phoneLink(lang)}${t('', '.')}</p>
+      <p>${t('空席があれば予約なしでもご利用いただけます。赤坂駅・赤坂見附駅から徒歩約5分、東京都港区赤坂4-3-27の1階です。', 'Walk-ins are welcome when seats are available. Find us on the ground floor (1F) at 4-3-27 Akasaka, Minato-ku, Tokyo, about a five-minute walk from Akasaka or Akasaka-mitsuke Station.')}</p>
+      <div class="guide-details">
+        <a class="text-link" href="${home}#booking" data-track="guide_to_booking">${t('予約の詳細と文例', 'Booking details and sample message')}</a>
+        <a class="text-link" href="${home}#access" data-track="guide_to_access">${t('営業時間と地図', 'Hours and directions')}</a>
       </div>
     </section>
   </div>`;
@@ -71,7 +76,7 @@ export function tastingGuide(origin, lang) {
         <a href="#cost">${t('料金例', 'Prices')}</a>
         <a href="#taste">${t('選び方', 'First sip')}</a>
         <a href="#food">${t('料理', 'Food')}</a>
-        <a href="#visit">${t('予約', 'Booking')}</a>
+        <a href="#visit" data-track="guide_booking_options">${t('予約', 'Booking')}</a>
       </nav>`,
     heroImage: '05-selecting-sake',
     heroAlt: t('チルラボ赤坂の冷蔵庫から飲み比べの一本を選ぶ様子', 'Choosing a bottle from the sake fridge at Chill Labo Akasaka'),
