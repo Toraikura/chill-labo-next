@@ -21,7 +21,13 @@
         const rect = section.getBoundingClientRect();
         return { section, visible: Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, headerBottom)) };
       }).filter(item => item.visible > 0).sort((a, b) => b.visible - a.visible)[0]?.section;
-      link.hash = current ? current.id : '';
+      // On phones the hours and booking form can be several screens below #access.
+      const readingLine = headerBottom + (innerHeight - headerBottom) / 4;
+      const detail = [...document.querySelectorAll('main #hours, main #booking')].find(element => {
+        const rect = element.getBoundingClientRect();
+        return rect.top <= readingLine && readingLine < rect.bottom;
+      });
+      link.hash = (detail || current)?.id || '';
     });
   });
   const copyButton = document.querySelector('#copy-message');

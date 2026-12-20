@@ -161,6 +161,20 @@ def main():
                         assert page.locator('.mobile-menu-booking a').count() == 4
                         page.keyboard.press('Escape')
                         page.set_viewport_size({'width': width, 'height': 844})
+                    if width == 390:
+                        # Tap the sticky header without Playwright scrolling the page to the trigger.
+                        # The offline fixture has no base URL, so resolve its relative link locally.
+                        page.evaluate("""() => {
+                            const link = document.querySelector('.site-header .language-link');
+                            link.href = new URL(link.getAttribute('href'), 'https://example.invalid/');
+                            link.addEventListener('click', event => event.preventDefault());
+                        }""")
+                        for target in ('pricing', 'hours', 'booking'):
+                            page.locator('#' + target).evaluate("el => el.scrollIntoView({block:'start', behavior:'instant'})")
+                            switch = page.locator('.site-header .language-link')
+                            box = switch.bounding_box()
+                            page.touchscreen.tap(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+                            assert switch.evaluate('el => el.hash') == '#' + target, f'{label}: language switch lost #{target}'
                     if width == 390 and route == 'index.html':
                         page.locator('.service-strip').scroll_into_view_if_needed()
                         page.wait_for_timeout(120)
