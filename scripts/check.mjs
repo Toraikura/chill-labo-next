@@ -70,26 +70,40 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
   assert.equal(html.split('<body')[1].split(oden).length - 1, 2, `${file}: oden in food and FAQ`);
   assert(schema.additionalProperty.some(item => item.value === oden), `${file}: oden in structured data`);
   assert.equal(schema.telephone, '+81-80-8700-8528');
-  const lunchHours = schema.openingHoursSpecification.filter(hours => hours.opens === '11:00');
-  assert.equal(lunchHours.length, 2, `${file}: separate weekday and Wednesday lunch schedules`);
-  const lunch = lunchHours.find(hours => hours.closes === '17:00');
-  const wednesdayLunch = lunchHours.find(hours => hours.dayOfWeek.includes('Wednesday'));
-  assert(lunch && lunch.validFrom === '2026-12-01' && lunch.validThrough === '2026-12-25', `${file}: lunch schedule and final date`);
-  assert.deepEqual(lunch.dayOfWeek, ['Monday', 'Tuesday', 'Thursday', 'Friday'], `${file}: extended weekday lunch`);
-  assert(wednesdayLunch && wednesdayLunch.closes === '14:30' && wednesdayLunch.validFrom === '2026-12-02' && wednesdayLunch.validThrough === '2026-12-25', `${file}: Wednesday lunch schedule and final date`);
-  assert.deepEqual(wednesdayLunch.dayOfWeek, ['Wednesday'], `${file}: Wednesday-only lunch exception`);
-  assert(html.includes(lang === 'ja' ? '月・火・木・金 11:00〜17:00' : 'Mon, Tue, Thu & Fri, 11:00–17:00'), `${file}: visible extended lunch hours`);
-  assert(html.includes(lang === 'ja' ? '水 11:00〜14:30（L.O. 14:00）' : 'Wed, 11:00–14:30 (last order 14:00)'), `${file}: visible Wednesday lunch hours and last order`);
-  assert(html.includes(lang === 'ja' ? '土日祝休み／年内最終12月25日' : 'closed weekends and public holidays; last lunch of 2026: Dec 25'), `${file}: visible lunch closures and final date`);
-  assert(html.includes(lang === 'ja' ? 'ランチは売り切れ次第終了します。' : 'Lunch service ends when sold out.'), `${file}: lunch availability`);
+  const periods = schema.openingHoursSpecification;
+  assert.deepEqual(periods.map(({ dayOfWeek, opens, closes, validFrom, validThrough }) =>
+    [dayOfWeek, opens, closes, validFrom, validThrough]), [
+    [['Monday', 'Tuesday', 'Thursday', 'Friday'], '11:00', '17:00', '2026-12-01', '2026-12-25'],
+    [['Wednesday'], '11:00', '14:30', '2026-12-02', '2026-12-25'],
+    [['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], '17:00', '23:00', undefined, undefined],
+    [['Saturday'], '12:00', '23:00', '2027-01-04', undefined],
+    [['Sunday'], '00:00', '00:00', '2027-01-04', undefined],
+  ], `${file}: December lunch expires, evening, Saturday and closed Sunday hours`);
   const yearend = schema.specialOpeningHoursSpecification;
   assert.deepEqual(yearend.map(({ validFrom, validThrough, opens, closes }) => [validFrom, validThrough, opens, closes]), [
     ['2026-12-26', '2026-12-30', '17:00', '23:00'],
     ['2026-12-31', '2027-01-03', '00:00', '00:00'],
     ['2027-01-09', '2027-01-11', '00:00', '00:00'],
-  ], `${file}: year-end bar and both closure periods, without assuming January lunch`);
+  ], `${file}: year-end exceptions and both closure periods`);
   const visits = html.split('id="hours"')[1]?.split('id="booking"')[0] || '';
-  const weekendFAQ = html.split('id="faq"')[1]?.split('href="#hours"')[0].split('<details>').pop() || '';
+  const questions = html.split('id="faq"')[1].split('</section>')[0].split('<details>');
+  const weekendFAQ = questions.find(q => q.includes(lang === 'ja' ? '土日も日本酒' : 'taste sake on weekends'));
+  const lunchFAQ = questions.find(q => q.includes(lang === 'ja' ? 'ランチは何曜日' : 'When do you serve lunch?'));
+  const lunch = schema.additionalProperty.find(item => item.name === (lang === 'ja' ? 'ランチの提供時間' : 'Lunch hours'));
+  assert(lunch && lunchFAQ?.includes(`<p>${lunch.value}</p>`), `${file}: visible lunch FAQ matches structured description`);
+  for (const fact of lang === 'ja'
+    ? ['火〜金曜は11:00', 'ご飯がなくなるまで', '早い日は15時頃', '土曜は12:00', 'ランチメニューのラストオーダーは16:30']
+    : ['Tuesday–Friday, lunch starts at 11:00', 'when the rice runs out', 'as early as 15:00', 'Saturday lunch starts at 12:00', 'Last orders for the lunch menu are at 16:30']) {
+    assert(visits.includes(fact) && lunch.value.includes(fact), `${file}: lunch information in Visit and FAQ: ${fact}`);
+  }
+  for (const fact of lang === 'ja'
+    ? ['12月21・22・24・25日は11:00〜17:00', '23日は11:00〜14:30（L.O. 14:00）', '1月5日（火）から再開', '通常営業時間（2027年1月4日から）', '夜営業（月〜金）</dt><dd>17:00–23:00', '土曜</dt><dd>12:00–23:00', '日曜</dt><dd>定休日', 'ランチ（火〜土）']
+    : ['Dec 21, 22, 24 and 25, 11:00–17:00', 'Dec 23, 11:00–14:30 (last order 14:00)', 'Lunch resumes on Tuesday, Jan 5', 'Regular hours from January 4, 2027', 'Mon–Fri evenings</dt><dd>17:00–23:00', 'Saturday</dt><dd>12:00–23:00', 'Sunday</dt><dd>Closed', 'Lunch Tuesday–Saturday']) {
+    assert(visits.includes(fact), `${file}: hours section: ${fact}`);
+  }
+  assert(weekendFAQ?.includes(lang === 'ja' ? '土曜も12:00〜23:00' : 'Saturdays from 12:00 to 23:00')
+    && weekendFAQ.includes(lang === 'ja' ? '日曜は定休日' : 'closed on Sundays'), `${file}: regular weekend FAQ`);
+  assert(!/13:00[–〜]20:00|13時から20時|土日祝休み|別途ご案内|announce January lunch|19:30/.test(visits + weekendFAQ + lunchFAQ), `${file}: no superseded weekend or January guidance`);
   for (const date of lang === 'ja'
     ? ['2026年12月26日〜30日', '17:00〜23:00', '12月31日〜2027年1月3日', '1月9日〜11日', '休業']
     : ['Dec 26–30, 2026', '17:00–23:00', 'Dec 31, 2026–Jan 3, 2027', 'Jan 9–11, 2027', 'Closed']) {

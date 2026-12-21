@@ -66,7 +66,7 @@ function render(lang) {
   const actions = () => bookingChooser(true, 'inline-actions');
   const photo = (name, large, width, height, alt, cls = '', eager = false) => `<img class="${cls}" src="${base}assets/images/${name}-${large}.webp" srcset="${base}assets/images/${name}-480.webp 480w, ${base}assets/images/${name}-${large}.webp ${large}w" sizes="${eager ? '(max-width: 600px) 450px, 600px' : '(max-width: 700px) 100vw, 50vw'}" width="${width}" height="${height}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
   const tableCharge = t('単品注文のみの場合、チャージは平日お一人様550円（税込）、土日は無料です。飲み比べ放題にはチャージがかかりません。', 'For à la carte orders only, the weekday table charge is ¥550 per person, including tax. There is no table charge on Saturdays or Sundays, or with the sake tasting plan.');
-  const familyVisits = t('お子様連れのお客様は、ランチを含め営業時間内の17時までご利用いただけます。', 'Families with children are welcome during opening hours until 5 p.m., including weekday lunch.');
+  const familyVisits = t('お子様連れのお客様は、ランチを含め営業時間内の17時までご利用いただけます。', 'Families with children are welcome during opening hours until 5 p.m., including lunch.');
   const specials = [
     {
       validFrom: '2026-12-26', validThrough: '2026-12-30', opens: '17:00', closes: '23:00',
@@ -82,6 +82,22 @@ function render(lang) {
     },
   ];
   const holidayHours = specials.map(({ text }) => text);
+  const weekdayLunch = t(
+    '火〜金曜は11:00から、ご飯がなくなるまで。早い日は15時頃に終了します。',
+    'Tuesday–Friday, lunch starts at 11:00 and ends when the rice runs out, sometimes as early as 15:00.'
+  );
+  const saturdayLunch = t(
+    '土曜は12:00から、ランチメニューのラストオーダーは16:30です。',
+    'Saturday lunch starts at 12:00. Last orders for the lunch menu are at 16:30.'
+  );
+  const lunchGuide = [
+    t('2027年1月5日（火）から、ランチは火〜土曜です。', 'From January 5, 2027, we serve lunch Tuesday–Saturday.'),
+    weekdayLunch, saturdayLunch,
+  ].join(en ? ' ' : '');
+  const weekendGuide = t(
+    '年明けは土曜も12:00〜23:00に営業します。飲み比べもできます。日曜は定休日です。料理付きコースは月〜金に承ります。',
+    'From January 2027, we’re open on Saturdays from 12:00 to 23:00 and closed on Sundays. Courses with food are available Monday–Friday.'
+  );
   const faqs = [
     [t('日本酒に詳しくなくても大丈夫？', 'Do I need to know about sake?'), t('もちろんです。普段好きな飲みものや味から、一緒に探しましょう。初心者の方、お一人様も歓迎しています。', 'Not at all. Tell us about the drinks and flavors you enjoy, and we can help you explore. Beginners and solo guests are welcome.')],
     [t('日本酒の飲み比べ放題はいくらですか？', 'How much does sake tasting cost?'), rate + t('料理は別注文です。', ' Food is ordered separately.'), './guide/sake-tasting/#cost', t('1名・2名の料金例を見る', 'See prices for one or two')],
@@ -89,7 +105,8 @@ function render(lang) {
     [t('英語でも相談できますか？', 'Is English support available?'), t('英語対応スタッフがおり、一部メニューにも英語表記があります。気軽にお声がけください。', 'English-speaking staff are available, and some menu information is in English. Please feel free to ask for help.')],
     [t('予約なしでも入れますか？', 'Can I walk in without a reservation?'), t('お席があればご案内できます。金曜日の3名様以上は、ご予約をおすすめします。16時以降の当日予約はお電話でお問い合わせください。', 'Walk-ins are welcome when seats are available. We recommend booking for Friday groups of three or more. For same-day reservations after 16:00 JST, please call.')],
     [t('料理付きコースはありますか？', 'Do you offer tasting courses with food?'), courses + t('17名様以上・貸切はお電話でご相談ください。', ' For 17 or more guests or private hire, please call.'), '#courses', t('料理付きコースを見る', 'See the food courses')],
-    [t('土日も日本酒の飲み比べはできますか？', 'Can I taste sake on weekends?'), t('はい。土日は通常13時から20時まで営業し、飲み比べ放題のラストオーダーは19時です。料理付きコースは月〜金に承ります。', 'Yes. Our regular weekend hours are 13:00–20:00, with last orders for sake tasting at 19:00. Courses with food are available Monday–Friday. ') + holidayHours.join(en ? ' ' : ''), '#hours', t('特別営業を含む営業時間を見る', 'Check hours and special dates')],
+    [t('土日も日本酒の飲み比べはできますか？', 'Can I taste sake on weekends?'), [weekendGuide, ...holidayHours].join(en ? ' ' : ''), '#hours', t('特別営業を含む営業時間を見る', 'Check hours and special dates')],
+    [t('ランチは何曜日の何時までですか？', 'When do you serve lunch?'), lunchGuide, '#hours', t('ランチと休業日を確認する', 'Check lunch hours and closures')],
     [t('日本酒以外の飲みものは？', 'Are other drinks available?'), t('飲み比べ放題には、焼酎・ビール・ソフトドリンクも含まれます。日本酒は冷酒・常温・熱燗を楽しめます。', 'Shochu, beer and soft drinks are also included in the tasting plan. Sake is available chilled, at room temperature and warm.')],
     [t('食べものの持ち込みはできますか？', 'Can I bring my own food?'), t('フードの持ち込みはご遠慮いただいています。店内のおつまみをお楽しみください。', 'Please do not bring outside food. We serve appetizers at the bar. ') + odenAvailability],
     [t('駅からどのくらいですか？', 'How do I get there?'), t('赤坂駅・赤坂見附駅から、それぞれ徒歩約5分。東京都港区赤坂4-3-27の1Fです。路地の写真とGoogle Mapsをご確認ください。', 'We are about a 5-minute walk from either Akasaka Station or Akasaka-mitsuke Station. The bar is on 1F at 4-3-27 Akasaka, Minato-ku, Tokyo. See the alley photo and Google Maps for directions.')],
@@ -125,7 +142,9 @@ function render(lang) {
       { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Thursday', 'Friday'], opens: '11:00', closes: '17:00', validFrom: '2026-12-01', validThrough: '2026-12-25' },
       { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Wednesday'], opens: '11:00', closes: '14:30', validFrom: '2026-12-02', validThrough: '2026-12-25' },
       { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '17:00', closes: '23:00' },
-      { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Saturday', 'Sunday'], opens: '13:00', closes: '20:00' },
+      // January weekday lunch ends when rice sells out. Keep the estimate in the lunch description, not a fixed closing time.
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Saturday'], opens: '12:00', closes: '23:00', validFrom: '2027-01-04' },
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Sunday'], opens: '00:00', closes: '00:00', validFrom: '2027-01-04' },
     ],
     specialOpeningHoursSpecification: specials.map(({ validFrom, validThrough, opens, closes }) => ({
       '@type': 'OpeningHoursSpecification', validFrom, validThrough, opens, closes,
@@ -134,6 +153,7 @@ function render(lang) {
     amenityFeature: [{ '@type': 'LocationFeatureSpecification', name: t('お客様用コンセント', 'Electrical outlets for guest use'), value: false }],
     additionalProperty: [
       { '@type': 'PropertyValue', name: t('チャージ', 'Table charge'), value: tableCharge },
+      { '@type': 'PropertyValue', name: t('ランチの提供時間', 'Lunch hours'), value: lunchGuide },
       { '@type': 'PropertyValue', name: t('おでん', 'Oden'), value: odenAvailability },
       { '@type': 'PropertyValue', name: t('お子様連れのご利用', 'Visits with children'), value: familyVisits },
     ],
@@ -182,11 +202,23 @@ ${analyticsHead}<link rel="icon" href="${base}assets/favicon.svg" type="image/sv
 <section class="visit section wrap" id="access" aria-labelledby="visit-title"><div class="visit-heading"><p class="eyebrow">COME ON IN</p><h2 id="visit-title">${t('赤坂で、<br>お待ちしています。', 'See you<br>in Akasaka.')}</h2></div><figure class="alley">${photo('07-alley', 960, 960, 720, t('赤坂の路地にあるチルラボへの入口', 'The alley leading to Chill Labo in Akasaka'))}<figcaption>${t('この路地の先へ。バーは1Fです。', 'Look for this alley. The bar is on 1F.')}</figcaption></figure><div class="visit-details"><h3>Chill Labo Akasaka <span>Japanese Sake Bar</span></h3><address>${t('〒107-0052<br>東京都港区赤坂4-3-27 1F', '1F, 4-3-27 Akasaka, Minato-ku<br>Tokyo 107-0052, Japan')}</address><p>${t('赤坂駅・赤坂見附駅から徒歩約5分', 'About a 5-minute walk from Akasaka Station<br>or Akasaka-mitsuke Station')}</p>${ext(links.maps, t('Google Mapsで道順を見る', 'Get directions on Google Maps'), 'text-link', 'maps_outbound')}<div id="hours">
   <div class="holiday-hours">
     <h4>${t('年末年始の営業と休業日', 'Holiday hours and closures')}</h4>
+    <p>${t('12月21〜25日は夜17:00〜23:00に営業します。年内のランチは12月25日までです。', 'Dec 21–25, the bar is open 17:00–23:00. The last lunch of the year is Dec 25.')}</p>
+    <p>${t('12月21・22・24・25日は11:00〜17:00、23日は11:00〜14:30（L.O. 14:00）。売り切れ次第終了します。', 'Dec 21, 22, 24 and 25, 11:00–17:00. Dec 23, 11:00–14:30 (last order 14:00). Lunch ends earlier if sold out.')}</p>
     <p>${holidayHours.join('<br>')}</p>
-    <p>${t('1月4日（月）のバー営業は17:00〜23:00です。年明けのランチは別途ご案内します。', 'Bar service on Monday, Jan 4, is 17:00–23:00. We’ll announce January lunch hours separately.')}</p>
+    <p>${t('1月4日（月）のバー営業は17:00〜23:00です。ランチは1月5日（火）から再開します。', 'Bar service on Monday, Jan 4, is 17:00–23:00. Lunch resumes on Tuesday, Jan 5.')}</p>
   </div>
-  <dl class="hours"><div><dt><strong>${t('ランチ', 'Lunch:')}</strong></dt><dd>${t('月・火・木・金 11:00〜17:00', 'Mon, Tue, Thu & Fri, 11:00–17:00')}<br>${t('水 11:00〜14:30（L.O. 14:00）', 'Wed, 11:00–14:30 (last order 14:00)')}<br><small>${t('（土日祝休み／年内最終12月25日）', '(closed weekends and public holidays; last lunch of 2026: Dec 25)')}</small><br><small>${t('ランチは売り切れ次第終了します。', 'Lunch service ends when sold out.')}</small></dd></div><div><dt>${t('夜営業：月〜金', 'Evening service: Mon–Fri')}</dt><dd>17:00–23:00 <small>${t('料理L.O. 22:00 / ドリンク単品L.O. 22:30', 'Food last order 22:00 / À la carte drinks last order 22:30')}</small></dd></div><div><dt>${t('通常：土・日', 'Regular: Sat–Sun')}</dt><dd>13:00–20:00 <small>${t('フード・飲み放題L.O. 19:00 / ドリンク単品L.O. 19:30', 'Food and all-you-can-drink last order 19:00 / À la carte drinks last order 19:30')}</small></dd></div></dl>
-</div><p class="fine">${t('ランチ以外は祝日も基本営業。臨時休業・営業時間の変更はInstagram・Google Mapsをご確認ください。', 'All times are Japan time (JST). Regular bar service is generally available on public holidays. Check Instagram or Google Maps for temporary closures and holiday updates.')}</p><a href="tel:+818087008528" class="phone" data-track="phone_click">${t('080-8700-8528', '+81 80 8700 8528')}</a><p class="fine">${t('現金・クレジットカード・交通系IC・PayPay / 店内禁煙（屋外喫煙スペースあり）', 'Cash, credit cards, transit IC cards & PayPay / Non-smoking indoors; outdoor smoking area available')}</p></div>
+  <h4>${t('通常営業時間（2027年1月4日から）', 'Regular hours from January 4, 2027')}</h4>
+  <dl class="hours">
+    <div><dt>${t('夜営業（月〜金）', 'Mon–Fri evenings')}</dt><dd>17:00–23:00<small>${t('料理L.O. 22:00 / ドリンク単品L.O. 22:30', 'Food last order 22:00 / À la carte drinks last order 22:30')}</small></dd></div>
+    <div><dt>${t('土曜', 'Saturday')}</dt><dd>12:00–23:00</dd></div>
+    <div><dt>${t('日曜', 'Sunday')}</dt><dd>${t('定休日', 'Closed')}</dd></div>
+  </dl>
+  <div class="lunch-hours">
+    <h4>${t('ランチ（火〜土）', 'Lunch Tuesday–Saturday')}</h4>
+    <p>${weekdayLunch}</p>
+    <p>${saturdayLunch}</p>
+  </div>
+</div><p class="fine">${t('臨時休業・営業時間の変更はInstagram・Google Mapsをご確認ください。', 'All times are Japan time (JST). Check Instagram or Google Maps for temporary closures and holiday updates.')}</p><a href="tel:+818087008528" class="phone" data-track="phone_click">${t('080-8700-8528', '+81 80 8700 8528')}</a><p class="fine">${t('現金・クレジットカード・交通系IC・PayPay / 店内禁煙（屋外喫煙スペースあり）', 'Cash, credit cards, transit IC cards & PayPay / Non-smoking indoors; outdoor smoking area available')}</p></div>
 <details class="hotel-routes"><summary>${t('近くのホテルからの道順', 'Staying nearby? Directions from your hotel')}<span class="toggle" aria-hidden="true"></span></summary><div class="hotel-grid">${hotels.map(([ja, name, street]) => { const url = 'https://www.google.com/maps/dir/?' + new URLSearchParams({api:'1', origin:`${name}, ${street} Akasaka, Minato-ku, Tokyo, Japan`, destination:'Chill Labo, 4-3-27 Akasaka, Minato-ku, Tokyo, Japan', travelmode:'walking'}); return ext(url, esc(t(ja, name)), 'hotel-link', 'hotel_directions'); }).join('')}</div></details>
 <div class="booking" id="booking"><div><p class="eyebrow">SAVE A SEAT</p><h3>${t('好きな方法でご予約ください。', 'Choose the booking method that works for you.')}</h3><p>${t('LINE、InstagramのDM、食べログ、ぐるなびからご予約いただけます。LINEはトークに「予約」と送信してください。LINE・DMはスタッフの返信で予約確定です。', 'Book via LINE, Instagram DM, Tabelog or Gurunavi. On LINE, send “reservation” in the chat. LINE and DM bookings are confirmed after our reply.')}</p>${actions()}</div><div class="booking-help"><details><summary>${t('予約メッセージのひな形', 'A message you can copy')}<span class="toggle" aria-hidden="true"></span></summary><div class="details-content"><p id="dm-message">${dm}</p><button type="button" class="copy-button" id="copy-message" hidden>${t('メッセージをコピー', 'Copy message')}</button><p class="copy-status fine" role="status" aria-live="polite"></p></div></details><p class="fine">${t('ご予約は16名様まで。店内は1階25席、横並びは10名様までです。11〜16名様はお席の配置をご相談ください。17名様以上・貸切・当日16時以降のお急ぎのご予約はお電話へ。お席があれば当日のご来店も歓迎。金曜日の3名様以上は予約がおすすめです。料理付きコースは2日前までの予約制です。', 'Reservations are available for up to 16 guests. The bar has 25 seats on the first floor; up to 10 guests can sit side by side. Please discuss seating arrangements for 11–16 guests. For 17 or more guests, private hire or urgent same-day bookings after 16:00 JST, please call. Walk-ins are welcome when seats are available. We recommend booking for Friday groups of three or more. Food courses require booking at least 2 days ahead.')} ${phoneLink(lang)}</p><p class="fine">${t('遅れる場合はお電話ください。ご予約時刻から20分を過ぎて未到着の場合、キャンセルとなることがあります。お席の指定はご希望に添えない場合があります。', 'Please call if you are running late. Your reservation may be cancelled if you have not arrived within 20 minutes of the booked time. Seating requests may not always be available.')}</p></div></div></section>
 <section class="discover section wrap" id="discover" aria-labelledby="discover-title"><a class="label-art" href="${links.sat}" target="_blank" rel="noopener noreferrer" aria-label="${t('SAKE ART TOKYOのトップページへ', 'Visit the SAKE ART TOKYO homepage')}" data-track="sat_outbound">${photo('sat-001-label', 900, 900, 1111, t('SAKE ART TOKYO SAT 001の実際のラベルアート', 'The original label artwork for SAKE ART TOKYO SAT 001'))}</a><div class="discover-copy"><p class="eyebrow">SAKE ART TOKYO</p><h2 id="discover-title">${t('この店、<br>酒もつくっています。', 'We make<br>sake, too.')}</h2><p>${t('飲む場所から、酒蔵と一緒につくる側へ。<br>私たちのクラフト酒と、そのまわりの物語。', 'From serving sake to creating it with breweries.<br>Discover our craft sake, and the stories around it.')}</p>${ext(links.sat, t('つくっている酒を見る', 'Explore the sake we create'), 'text-link', 'sat_outbound')}<p class="fine">${t('SAKE ART TOKYOへ', 'At SAKE ART TOKYO')}</p></div></section>
