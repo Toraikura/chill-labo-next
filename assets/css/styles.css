@@ -773,10 +773,16 @@ details[open]>summary .toggle::after {
   font-size:14px;
   line-height:1.65;
 }
-.holiday-hours p {
+.lunch-hours {
+  margin-top:18px;
+  font-size:14px;
+  line-height:1.65;
+}
+.holiday-hours p, .lunch-hours p {
   margin-top:6px;
 }
 .hours {
+  margin-top:6px;
   border-block:1px solid var(--line);
   padding-block:12px;
 }
@@ -787,9 +793,12 @@ details[open]>summary .toggle::after {
   padding-block:7px;
   font-size:14px;
 }
+.hours dd {
+  text-align:right;
+}
 .hours dd small {
-  font-size:10px;
-  margin-left:12px;
+  display:block;
+  font-size:12px;
 }
 .phone {
   display:inline-block;
@@ -1458,10 +1467,6 @@ html[lang=en] .house h2 {
   .hours>div {
     font-size:12px;
   }
-  .hours dd small {
-    display:block;
-    margin-left:0;
-  }
   .booking {
     gap:30px;
   }
@@ -1883,11 +1888,6 @@ html[lang=en] .house h2 {
   .hours>div {
     font-size:13px;
   }
-  .hours dd small {
-    display:inline;
-    margin-left:12px;
-    font-size:10px;
-  }
   .visit-details .phone {
     font-size:23px;
   }
@@ -2195,9 +2195,6 @@ html[lang=en] .house h2 {
     font-size:10px;
     padding-inline:11px;
     gap:8px;
-  }
-  .hours dd small {
-    margin-left:8px;
   }
   .sticky-actions .button {
     font-size:10px;
