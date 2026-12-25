@@ -1,0 +1,257 @@
+/* SAKE ART TOKYO • Chill Labo Akasaka */
+.sat-labels {display:grid;grid-template-columns:972fr 1027fr;gap:clamp(14px,1.7vw,26px);align-items:center}
+.sat-labels .label-art {width:100%;max-width:none;margin:0}
+.sat-labels .label-art img {height:auto;display:block}
+.sat-labels .label-art:nth-child(2):hover {transform:rotate(2deg)}
+.sat-invitation {font-size:15px;line-height:1.85;margin-top:22px}
+.sat-invitation strong {font-size:1.17em;font-weight:740}
+.sat-invitation p+p {margin-top:10px}
+.sat-label-note {min-width:0}
+.sat-note {margin-top:22px}
+.sat-note h3 {font-size:16px;line-height:1.55;letter-spacing:-.015em}
+.sat-note p,.sat-note a {font-size:14px;line-height:1.8;margin:6px 0 0}
+.sat-note a {display:inline-flex;align-items:center;gap:8px;text-underline-offset:4px;min-height:44px}
+@media (max-width:900px) {
+  .sat-invitation {font-size:14px}
+  .sat-note h3 {font-size:15px}
+}
+@media (min-width:601px) and (max-width:680px) {
+  #sat-intro-title:lang(ja) {font-size:min(28px,4.2vw)}
+  .sat-invitation:lang(ja) {font-size:13px}
+}
+@media (max-width:600px) {
+  #sat-intro {gap:24px;padding-block:35px 30px}
+  #sat-intro-title:lang(ja) {font-size:min(33px,8.8vw)}
+  .sat-invitation {font-size:clamp(13px,3.6vw,15px);line-height:1.75;margin-top:16px}
+  .sat-invitation p+p {margin-top:8px}
+  .sat-note {margin-top:18px}
+}
+
+.sat-shelf,.sat-product main { --rule:1px solid var(--line); --heavy:1.5px solid var(--ink) }
+.sat-shelf { display:grid;grid-template-columns: minmax(0,.92fr) minmax(0,1.95fr); column-gap:clamp(32px,5vw,86px);grid-template-rows:auto 1fr auto;border-top:var(--heavy);padding-block:36px 68px;align-items:start }
+.sat-shelf svg,.sat-product svg { width:18px;height:18px;flex-shrink:0 }
+.sat-mark,.sat-card-band,.sat-path, .sat-storygrid figcaption {font:700 12px/1.55 'Helvetica Neue',Arial,'Hiragino Sans',sans-serif;letter-spacing:.09em;color:var(--red)}
+.sat-mark span,.sat-card-band em {font-style:normal;padding-inline:5px}
+.sat-shelf h2, .sat-journal h2,.sat-cellar h2 {font-size:clamp(36px,4.7vw,70px);line-height:1.17;letter-spacing:-.06em;margin:30px 0}
+.sat-shelf h2:lang(en),.sat-cellar h2:lang(en){font-size:clamp(38px,4.25vw,64px);line-height:1.02}
+.sat-deck {font-size:clamp(15px,1.36vw,19px);font-weight:650;line-height:1.8;letter-spacing:-.022em}
+.sat-receipt {margin-top:28px;padding:20px 0 0;border-top:var(--rule)}
+.sat-receipt-title,.sat-storylink,.sat-action {display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.5;font-weight:720}
+.sat-receipt-title {font-size:clamp(16px,1.4vw,19px)}
+.sat-receipt-title svg {color:var(--red);width:22px;height:22px}
+.sat-rule,.sat-place {font-size:14px;line-height:1.7;margin:9px 0 0}
+.sat-place {font-size:13px;margin:6px 0 0}
+.sat-storylink,.sat-down {font-weight:680;font-size:14px;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+.sat-afternote {margin-top:15px;grid-column:1;grid-row:2;font-size:13px;color:var(--muted);line-height:1.65}
+.sat-age{font-size:12px;color:var(--muted);line-height:1.65;margin-top:10px}
+.sat-pair {grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,34px)}
+.sat-card {display:flex;flex-direction:column;min-width:0}
+.sat-view {display:flex;flex-direction:column;text-decoration:none;flex:1}
+.sat-card-band {display:flex;justify-content:space-between;align-items:baseline;padding:0 0 10px;font-size:15px;line-height:1.3}
+.sat-card-band span:last-child {font-size:12px;letter-spacing:.02em;color:var(--muted)}
+.sat-poster {width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--chalk)}
+.sat-card-copy {padding:16px 0 12px;display:flex;flex-direction:column;flex:1}
+.sat-tone {color:var(--red);font-size:13px;font-weight:750;letter-spacing:.06em;line-height:1.4}
+.sat-card h3 {font-size:clamp(22px,2.15vw,32px);margin:6px 0 8px;line-height:1.21;letter-spacing:-.045em}
+.sat-card h3 span,.sat-profile span,.sat-name h1 span {display:block}
+.sat-profile {font-size:clamp(14px,1.12vw,16px);line-height:1.55;padding-bottom:12px;letter-spacing:-.02em}
+.sat-cost,.sat-cost:lang(en) {font:500 27px/1.25 Anton,Impact,sans-serif;color:var(--ink);margin: auto 0 0;letter-spacing:.02em}
+.sat-cost small {font:500 12px/1.5 system-ui,sans-serif;letter-spacing:normal}
+.sat-action {background:var(--ink);color:var(--chalk);width:100%;padding:12px;min-height:52px;justify-content:center;text-decoration:none;transition:background .16s ease}
+.sat-card-links {text-align:center}
+.sat-storylink {margin-top:4px}
+.sat-storylink:hover,.sat-down:hover,.sat-view:hover h3,.sat-more:hover {color:var(--red)}
+.sat-action:hover{background:var(--red)}
+.sat-origin{grid-column:1/-1;min-width:0;border-block:var(--rule);margin-top:29px}
+.sat-origin summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:68px;padding-block:13px;font-weight:700}
+.sat-origin summary::-webkit-details-marker {display:none}
+.sat-origin summary::after{content:"＋";font-weight:500;font-size:23px;color:var(--red);line-height:1}
+.sat-origin[open] summary::after{content:"−"}
+.sat-origin-body {display:grid;grid-template-columns: minmax(0,1fr) minmax(0,2fr);gap:clamp(25px,6vw,98px);align-items:center;padding:12px 0 44px}
+.sat-origin-body img {width:100%;max-width:368px}
+.sat-origin-body>div{max-width:38em}
+.sat-product .site-header {justify-content:space-between}
+.sat-headnav {display:flex;align-items:center;gap:2em;font-size:14px;font-weight:680}
+.sat-headnav a {display:inline-flex;align-items:center;min-height:44px}
+.sat-headnav .sat-language {font-size:13px;justify-content:center;min-width:38px}
+.sat-path {display:flex;justify-content:space-between;margin-block:25px;align-items:center}
+.sat-path a {text-decoration:none;padding-block:6px}
+.sat-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:20px clamp(42px,6.2vw,104px);margin-bottom:80px}
+.sat-detail figure{grid-row:1/3;align-self:start}
+.sat-name {padding-top:12px}
+.sat-name h1 {margin:16px 0 0;font-size:clamp(36px,4.6vw,68px);line-height:1.15;font-weight:800;letter-spacing:-.058em}
+.sat-name h1:lang(en){font-size:clamp(36px,4.2vw,64px);line-height:1}
+.sat-name .sat-tag{font-size:.46em;line-height:1.4;letter-spacing:.025em;margin-bottom:6px}
+.sat-selection {max-width:510px}
+.sat-desc {font-size:16px;line-height:1.85}
+.sat-tagline {display:flex;align-items:baseline;justify-content:space-between;margin-top:15px;border-top:var(--rule);padding-top:15px;gap:12px}
+.sat-tagline>span{font-size:14px;font-weight:620}
+.sat-tagline .sat-cost{font-size:34px}
+.sat-selection .sat-receipt {margin:16px 0 12px;padding-top:16px}
+.sat-selection .sat-action,.sat-next .sat-action {min-height:56px}
+.sat-journal{padding-block:clamp(52px,6.5vw,105px);background:var(--chalk)}
+.sat-storygrid {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(60px,10vw,152px);align-items:center}
+.sat-body h2{font-size:clamp(34px,4vw,56px);line-height:1.32;margin:18px 0 28px}
+.sat-body h2:lang(en){font-size:clamp(32px,3.5vw,48px);line-height:1.1}
+.sat-body>p:not(.sat-mark){font-size:16px;line-height:2}
+.sat-storygrid figcaption {display:flex;justify-content:space-between;border-top:var(--rule);padding-top:12px;margin-top:18px;color:var(--muted)}
+.sat-storygrid img {width:100%}
+.sat-cellar,.sat-next {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8%;align-items:center}
+.sat-cellar {padding-block:68px}
+.sat-cellar h2 {font-size:clamp(34px,3.65vw,54px);margin:12px 0 0}
+.sat-cellar h2:lang(en) {font-size:clamp(34px,3.4vw,49px)}
+.sat-next {border-top:var(--heavy);padding:26px 0 60px}
+.sat-more {display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:17px;font-weight:680;line-height:1.5;text-decoration:none}
+.sat-more small {display:block;font-size:12px;color:var(--red);padding-bottom:5px}
+@media (max-width:1024px) {
+  .sat-shelf{column-gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}
+  .sat-pair{gap:18px}
+  .sat-mark{font-size:11px;letter-spacing:.06em}
+  .sat-shelf h2 {margin-block:24px}
+  .sat-card h3:lang(en){font-size:22px}
+  .sat-detail{column-gap:32px}
+  .sat-body>p:not(.sat-mark){font-size:15px}
+  .sat-product .sat-selection .sat-cost{font-size:30px}
+  .sat-tagline>span{font-size:12px}
+}
+@media (max-width:800px) {
+  .sat-shelf {display:block;padding-block:20px 32px}
+  .sat-shelf h2 {margin:12px 0;font-size:clamp(34px,8.9vw,49px)}
+  .sat-shelf h2:lang(en){font-size:clamp(32px,7.4vw,44px)}
+  .sat-leading {display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;align-items:center}
+  .sat-leading>.sat-mark {grid-column:1/-1}
+  .sat-deck {font-size:15px}
+  .sat-leading .sat-receipt {grid-column:1/-1;margin:0;padding:12px 0 0}
+  .sat-receipt-title {font-size:16px}
+  .sat-rule {margin-top:5px}
+  .sat-pair {gap:20px;margin-top:12px}
+  .sat-afternote {margin-top:12px}
+  .sat-origin {margin-top:18px}
+  .sat-origin summary {font-size:15px;min-height:58px}
+  .sat-origin-body {grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);align-items:start;font-size:14px;gap:20px}
+  .sat-detail {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-bottom:46px}
+  .sat-detail figure {grid-row:1}
+  .sat-name {align-self:center;padding:0}
+  .sat-name h1:lang(en){font-size:clamp(30px,4.35vw,38px)}
+  .sat-selection {grid-column:1/-1;max-width:none}
+  .sat-desc {font-size:15px}
+  .sat-headnav {gap:15px}
+  .sat-storygrid {gap:28px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}
+  .sat-body h2 {font-size:clamp(27px,4.35vw,38px)}
+  .sat-body h2:lang(en) {font-size:clamp(29px,4.1vw,40px)}
+  .sat-cellar,.sat-next {gap:28px}
+}
+@media (max-width:600px) {
+  .sat-shelf {padding-top:14px}
+  .sat-leading {display:block}
+  .sat-shelf h2 {margin:7px 0;line-height:1.12;font-size:clamp(32px,8.8vw,44px)}
+  .sat-shelf h2:lang(en){font-size:clamp(31px,7.9vw,39px)}
+  .sat-deck {font-size:13px;line-height:1.6;letter-spacing:-.018em}
+  .sat-deck br {display:none}
+  .sat-leading .sat-receipt {margin-top:12px;padding-top:10px;position:relative}
+  .sat-receipt-title {font-size:15px;letter-spacing:-.02em;gap:5px}
+  .sat-receipt-title svg {width:18px;height:18px}
+  .sat-down,.sat-storylink {font-size:13px}
+  .sat-rule {font-size:13px;line-height:1.55}
+  .sat-pair {gap:clamp(13px,4vw,24px);margin-top:18px}
+  .sat-card-band {font-size:13px;padding-bottom:7px}
+  .sat-card-band span:last-child {font-size:11px}
+  .sat-card-band em {padding-inline:1px}
+  .sat-card-copy {padding:11px 0 10px}
+  .sat-card h3 {font-size:clamp(16px,4.7vw,23px);letter-spacing:-.055em;margin:4px 0 6px}
+  .sat-card h3:lang(en){font-size:clamp(15px,4.15vw,22px)}
+  .sat-profile {font-size:clamp(12px,3.24vw,15px);padding-bottom:8px;line-height:1.48;letter-spacing:-.045em}
+  .sat-cost,.sat-cost:lang(en){font-size:23px}
+  .sat-cost small,.sat-tone {font-size:11px}
+  .sat-action {font-size:clamp(12px,3.36vw,15px);gap:4px;min-height:46px;padding:10px 5px}
+  .sat-afternote .sat-action,.sat-next .sat-action,.sat-selection .sat-action {font-size:15px;gap:10px}
+  .sat-age {font-size:11px;margin-top:6px}
+  .sat-origin-body,.sat-detail,.sat-storygrid,.sat-cellar,.sat-next {grid-template-columns:minmax(0,1fr);gap:20px}
+  .sat-origin-body img {width:100%;aspect-ratio:5/3;object-fit:cover}
+  .sat-product .site-header {gap:7px}
+  .sat-headnav {font-size:13px;gap:10px}
+  .sat-headnav .sat-headaccess {display:none}
+  .sat-headnav .sat-language {min-width:28px}
+  .sat-path {font-size:11px;margin:10px auto 12px}
+  .sat-name {grid-row:1;display:grid;grid-template-columns:1fr;gap:5px}
+  .sat-name h1,.sat-name h1:lang(en) {font-size:clamp(23px,6.4vw,34px);line-height:1.26;margin:0;letter-spacing:-.055em}
+  .sat-name h1:lang(en){font-size:clamp(22px,6vw,32px)}
+  .sat-name h1 span {display:inline}
+  .sat-name h1 .sat-tag {display:block;font-size:17px;line-height:1.5;margin:0}
+  .sat-detail figure {grid-row:2;justify-self:center;width:min(100%,345px)}
+  .sat-detail .sat-poster {object-fit:contain}
+  .sat-storygrid figure {width:min(90%,320px);margin:10px auto 0}
+  .sat-body>p:not(.sat-mark){font-size:15px;line-height:1.94}
+  .sat-body h2 {font-size:clamp(27px,7.9vw,40px);margin:14px 0 20px}
+  .sat-cellar {padding-block:36px}
+  .sat-next {padding-block:24px 38px}
+  .sat-more {font-size:15px}
+}
+@media (max-width:365px) {
+  .sat-headnav {gap:5px}
+  .sat-headnav,.sat-headnav .sat-language {font-size:11px}
+  .sat-headnav .sat-language {min-width:25px}
+  .sat-card-band:lang(en) {font-size:11px}
+  .sat-profile {font-size:12px}
+  .sat-profile:lang(en) {font-size:12px;letter-spacing:-.02em}
+  .sat-action {font-size:12px}
+  .sat-card h3:lang(en){font-size:14px}
+}
+
+.sat-quick,.sat-shortcut,.sat-lang-short {display:none}
+.sat-product #in-store {scroll-margin-top:6px}
+@media (max-width:900px) {
+  .sat-lang-short {display:inline}
+  .sat-lang-full {display:none}
+  .sat-shortcut {display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;line-height:1.3;font-size:12px;font-weight:750;color:var(--red);padding-inline:4px;text-underline-offset:4px}
+}
+@media (max-width:600px) {
+  .sat-quick {display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:650;line-height:1.45;gap:6px;margin:1px 0 -5px}
+  .sat-quick a {padding:9px 0;font-size:12px}
+  .sat-detail {gap:15px}
+  .sat-afternote {margin-top:4px}
+  .sat-afternote .sat-action {margin-top:7px}
+  .sat-card-links .sat-storylink {margin-top:0}
+}
+@media (max-width:380px) {
+  .site-header .sat-shortcut {padding-inline:1px;font-size:11px}
+}
+@media (max-width:348px) {
+  .sat-deck br{display:initial}
+}
+
+@media (max-width:365px) {
+  .sat-shelf h2:lang(en) {font-size:8.3vw}
+  .sat-card .sat-profile:lang(en) {font-size:11.5px;letter-spacing:-.025em}
+}
+
+/* The site-wide language switch keeps its tap area next to the shop shortcut. */
+@media (max-width:900px) {
+  .header-tools>.sat-shortcut+.language-link {
+    display:inline-flex;
+    min-height:44px;
+    min-width:44px;
+    align-items:center;
+    justify-content:center;
+    border:0;
+    padding:0 0 0 4px;
+    position:relative;
+    font-size:11px;
+    font-weight:500;
+  }
+  .header-tools>.sat-shortcut+.language-link::before {
+    content:"";
+    position:absolute;
+    left:0;
+    height:21px;
+    border-left:1px solid var(--line);
+  }
+}
+@media (max-width:348px) {
+  .site-header:has(.sat-shortcut) {gap:4px;padding-inline:12px}
+}
+@media (max-width:600px) {
+  .site-header .header-tools:has(.sat-shortcut) {gap:0}
+  .sat-shortcut {margin-right:6px}
+  .header-tools>.sat-shortcut+.language-link::before {left:1px}
+}

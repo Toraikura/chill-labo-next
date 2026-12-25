@@ -1,0 +1,201 @@
+{
+  "products": [
+    {
+      "n": "001",
+      "slug": "urazato",
+      "price": 2640,
+      "image": "urazato-product-900w.webp",
+      "h": 1124,
+      "labelWidth": 972,
+      "ja": {
+        "tag": "浦里",
+        "name1": "メロンコットン",
+        "name2": "キャンディ",
+        "where": "茨城県つくば市",
+        "brewery": "浦里酒造店",
+        "alt": "光を受けて輝くプリズムと、浦里の緑のボトル",
+        "flavor": [
+          "メロンの香りと、",
+          "綿あめのような甘み。"
+        ],
+        "lead": "みずみずしいメロンの香りに、四段仕込みで引き出したお米の甘み。常温でおいしい、軽やかな低アルコールの日本酒です。",
+        "headline": [
+          "メロンの香りを",
+          "綿あめで包んだら"
+        ],
+        "texts": [
+          "浦里酒造店の浦里知可良さんが醸す、あのみずみずしいメロンの香りを瓶に閉じ込めたい。そこに、もう少しだけ甘みがあったら。",
+          "低アルコールで、どうしてここまで味に厚みが出るんだろう。初めて口にしたとき、思わずチカラ君に造り方を尋ねました。",
+          "答えは、四段仕込み。今回はお米を「吟のさと」に替えて、メロンの香りをそっと包むような甘みを引き出しました。",
+          "2025年に一緒に造った一本を、約一年後にもう一度。澄んだ甘みが、和三盆のようにやわらかくなっていました。その口どけに、ふと綿あめを思い出しました。",
+          "やっぱり、おいしい。"
+        ],
+        "storage": "浦里酒造店と何度も話し合い、この一本を常温で保管できるようにしました。贈った人も、受け取った人も、開ける日を急がずにすむように。",
+        "tone": "軽やか",
+        "note": {
+          "title": "浦里酒造店の六代目、浦里知可良さん",
+          "body": "南部杜氏自醸清酒鑑評会の吟醸酒の部で、二度首席に輝いた蔵元杜氏です。",
+          "link": "つくば市のインタビューを読む"
+        }
+      },
+      "en": {
+        "tag": "Urazato",
+        "name1": "Melon Cotton",
+        "name2": "Candy",
+        "where": "Tsukuba, Ibaraki",
+        "brewery": "Urazato Brewery",
+        "alt": "A green Urazato bottle and a prism in the light",
+        "flavor": [
+          "Fresh melon,",
+          "cotton candy sweetness."
+        ],
+        "lead": "Fresh melon on the nose and a delicate sweetness from the fourth stage of brewing. A light, lower-alcohol sake made to taste good at room temperature.",
+        "headline": [
+          "What if you wrapped",
+          "the scent of melon in cotton candy?"
+        ],
+        "texts": [
+          "We wanted to bottle the fresh melon aroma that Chikara Urazato coaxes from rice at Urazato Brewery. What would it taste like with just a little more sweetness?",
+          "How could a sake so low in alcohol have so much depth? That first sip took us by surprise. We asked Chikara how he did it.",
+          "The secret was a fourth stage of brewing. This time, we switched to Gin no Sato rice. The sweetness drawn out in that last stage wraps around the scent of melon.",
+          "We opened a bottle from our 2025 brew about a year later. Its clean sweetness had softened, like fine Japanese wasanbon sugar. The way it melted on the tongue reminded us of cotton candy.",
+          "Every bit as good as we remembered."
+        ],
+        "storage": "We worked with Urazato Brewery to make this bottle suitable for storage at room temperature. Whoever receives it can choose their own occasion.",
+        "tone": "Light",
+        "note": {
+          "title": "Chikara Urazato, sixth-generation brewer",
+          "body": "The head brewer at Urazato Brewery has twice taken first place in the ginjo category of the Nanbu Toji sake competition.",
+          "link": "Read the Tsukuba City interview (Japanese)"
+        }
+      },
+      "source": "https://www.odekake.city.tsukuba.lg.jp/new/story-05-%E6%B5%A6%E9%87%8C%E9%85%92%E9%80%A0%E5%BA%97/"
+    },
+    {
+      "n": "002",
+      "slug": "tsuchida",
+      "price": 5500,
+      "image": "tsuchida-poster-900w.webp",
+      "h": 1125,
+      "labelWidth": 1027,
+      "abv": 14,
+      "ja": {
+        "tag": "土田",
+        "name1": "チョコバナナ",
+        "name2": "マフィン",
+        "where": "群馬県川場村",
+        "brewery": "土田酒造",
+        "alt": "チョコレートと金色の光に囲まれた土田のボトル",
+        "flavor": [
+          "弾けるバナナの香り。",
+          "しっとり濃い甘み。"
+        ],
+        "lead": "グラスに顔を近づけると、熟したバナナを思わせる香り。マフィンを頬張ったときのような、しっとり濃い甘みの貴醸酒です。",
+        "headline": [
+          "バナナの香り",
+          "ひらいていく"
+        ],
+        "texts": [
+          "好きなレコードに針を落とす。最初の一曲が流れる頃、グラスをそっと口元へ。",
+          "私たちが土田酒造に伝えたのは、そんな夜に飲みたい一杯のイメージです。熟したバナナのように香り高く、マフィンのようにしっとりと。",
+          "蔵が選んだのは、貴醸酒の造り。マフィンのような濃い甘みに、しっとりとした口あたり。お米をあえて削りすぎず、米の油分を残すことで、この質感を表現してくれました。",
+          "土田酒造が得意とする、華やかなバナナの香り。そのもとになる酢酸イソアミルを、存分に引き出してもらいました。",
+          "熟成とともに、その奥からカカオがふわりと香ったら。そんな想像を、この名前に込めました。"
+        ],
+        "storage": "土田酒造と何度も話し合い、常温で持ち帰れる一本に。旅を終えて家に着いた夜にも、ずっと先の大切な日にも。",
+        "tone": "濃厚",
+        "note": {
+          "title": "土田酒造に渡したストーリーブック",
+          "body": "好きなレコードを聴く夜。グラスから立ちのぼる香り。舌の上に残る甘み。私たちは飲みたい一杯を一冊にまとめ、どう醸すかは蔵にお任せしました。"
+        }
+      },
+      "en": {
+        "tag": "Tsuchida",
+        "name1": "Chocolate Banana",
+        "name2": "Muffin",
+        "where": "Kawaba, Gunma",
+        "brewery": "Tsuchida Brewery",
+        "alt": "A Tsuchida bottle in golden light with chocolate",
+        "flavor": [
+          "A burst of banana,",
+          "rich and velvety."
+        ],
+        "lead": "An aroma of ripe banana rises from the glass. This kijoshu sake has the rich, soft sweetness of a bite of freshly baked muffin.",
+        "headline": [
+          "The scent of banana",
+          "unfolds"
+        ],
+        "texts": [
+          "The needle settles into the groove of a favourite record. As the first song begins, you lift the glass to your lips.",
+          "For a night like this, we pictured the heady scent of ripe banana and the soft, rich texture of a muffin. That was the idea we took to Tsuchida Brewery.",
+          "The brewers chose to make a kijoshu for its rich sweetness. They polished the rice less, letting its natural oils give the sake the soft, full texture of a muffin.",
+          "Tsuchida brought out plenty of isoamyl acetate, the compound behind the vivid banana aroma the brewery does so well.",
+          "What if a hint of cocoa came through as the sake matured? That thought gave this bottle its name."
+        ],
+        "storage": "We worked with Tsuchida Brewery to make a sake you can take home at room temperature. Open it the night you get back, or save it for a special day.",
+        "tone": "Rich",
+        "note": {
+          "title": "The storybook we gave Tsuchida",
+          "body": "A favourite record playing at night. An aroma rising from the glass. Sweetness lingering on the tongue. We put the experience we had in mind into a little book and left the brewing to Tsuchida."
+        }
+      }
+    }
+  ],
+  "ja": {
+    "travel": "「このお酒、買って帰れますか？」",
+    "idea": "それなら、常温で持ち帰れるお酒をつくろう。",
+    "gift": "贈り物にするときも、相手に冷蔵庫の空きや開ける日を気にさせたくない。保管が楽で、いつ開けてもおいしい。そんなお酒を目指しました。",
+    "storage": "酒質の強さに惚れ込んだ二つの蔵元と何度も話し合い、低アルコールでも常温保存できる日本酒が生まれました。私たちも、この2本をあえて常温で保管しています。",
+    "save": "未開栓の状態で、直射日光と高温を避けて保管してください。開栓後はボトルの表示に従ってください。",
+    "age": "20歳未満の方の飲酒は法律で禁止されています。",
+    "heading": [
+      "開けるのは",
+      "飲みたい日"
+    ],
+    "intro": {
+      "headline": [
+        "この店",
+        "お酒も作ってます"
+      ],
+      "tagline": "日本酒も、ジャケ買いから。",
+      "origin": [
+        "「このラベル、かわいい」で手に取って、",
+        "ひと口飲んで「これ、好きかも」。",
+        "次は、その味で選びたくなる。"
+      ],
+      "mission": [
+        "日本酒がちょっと苦手な人にも、",
+        "そんな最初の一本を届けたい。"
+      ],
+      "link": "つくっている酒を見る"
+    },
+    "journey": "赤坂のチルラボで何度も聞いたひと言です。店には冷蔵が必要な生酒が多く、海外からのお客さんが帰るまでに味が変わってしまうのが気がかりでした。"
+  },
+  "en": {
+    "travel": "“Can I buy a bottle of this to take home?”",
+    "idea": "So we set out to make a sake they could take home at room temperature.",
+    "gift": "We thought about gifts, too. We wanted to give someone a bottle they could open whenever they liked, without having to make room in the fridge. Easy to keep, delicious when the day comes.",
+    "storage": "After many conversations with two breweries whose sake we admire for its resilience, we arrived at two lower-alcohol sakes that keep at room temperature. That is how we store them ourselves.",
+    "save": "Keep unopened bottles away from heat and direct sunlight. After opening, follow the instructions on the bottle.",
+    "age": "You must be 20 or older to drink alcohol in Japan.",
+    "heading": [
+      "Open it",
+      "when you feel like it"
+    ],
+    "intro": {
+      "headline": [
+        "We make",
+        "sake, too."
+      ],
+      "tagline": "First the label, then the taste.",
+      "origin": [
+        "A label catches your eye. One sip and you think, “I like this.” Next time, you reach for it because you remember the taste."
+      ],
+      "mission": [
+        "If you’ve never quite taken to sake, that’s the first bottle we’d love you to find."
+      ],
+      "link": "Explore our two bottles"
+    },
+    "journey": "We heard that question again and again at our bar in Akasaka. Much of the sake we served was unpasteurised and needed to stay cold. For visitors from abroad, we worried about how it would taste after the long journey home."
+  }
+}

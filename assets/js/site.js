@@ -17,13 +17,19 @@
     link.addEventListener('click', () => {
       const sections = [...document.querySelectorAll('main section[id]')];
       const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
+      // A tall screen may show the start of the story below the bottle on first load.
+      if (link.classList.contains('sat-language') && scrollY <= headerBottom) {
+        link.hash = '';
+        return;
+      }
       const current = sections.map(section => {
         const rect = section.getBoundingClientRect();
         return { section, visible: Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, headerBottom)) };
       }).filter(item => item.visible > 0).sort((a, b) => b.visible - a.visible)[0]?.section;
       // On phones the hours and booking form can be several screens below #access.
       const readingLine = headerBottom + (innerHeight - headerBottom) / 4;
-      const detail = [...document.querySelectorAll('main #hours, main #booking')].find(element => {
+      const detail = ['hours', 'booking', 'in-store', 'pickup'].map(id => document.getElementById(id)).find(element => {
+        if (!element) return false;
         const rect = element.getBoundingClientRect();
         return rect.top <= readingLine && readingLine < rect.bottom;
       });
@@ -67,7 +73,7 @@
       }
       updateSticky();
     }, { threshold: 0 });
-    document.querySelectorAll('.inline-actions').forEach(target => actionObserver.observe(target));
+    document.querySelectorAll('.inline-actions, #sat-intro, #discover').forEach(target => actionObserver.observe(target));
     const stripObserver = new IntersectionObserver(entries => {
       passedStrip = entries[0].boundingClientRect.bottom <= 0;
       updateSticky();
