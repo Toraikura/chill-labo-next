@@ -200,9 +200,10 @@ function storyPage({ origin, indexable, analyticsHead }) {
     <section class="editorial-section">
       <p class="eyebrow">05 / FROM BAR TO BREWING</p>
       <h2>飲む場所から、つくる側へ。</h2>
-      <p>店で「この酒はどこで買えるの？」と聞かれることが増えたことから、Chill Laboの外でも日本酒との出会いを持ち帰れる形を考えるようになりました。現在はSAKE ART TOKYOとして、酒蔵と一緒に酒をつくる取り組みも進めています。</p>
-      <p>一部の酒では、自分たちで田植えや稲刈りをした米を使うところから関わっています。グラスの中だけで終わらず、米、発酵、つくり手までつながっていく。店の原点が、少しずつ次の形に広がっています。</p>
-      <p><a class="text-link" href="https://sakearttokyo.com/" target="_blank" rel="noopener noreferrer" data-track="sat_outbound">SAKE ART TOKYOを見る ↗</a></p>
+      <p>「この酒はどこで買えるの？」<br>海外からのお客さんにそう聞かれたとき、気がかりだったのは長い帰り道。店には冷蔵が必要な生酒が多かったんです。それなら、常温で持ち帰れる日本酒をつくろうと考えました。</p>
+      <p>私たちのブランド、SAKE ART TOKYOで、浦里酒造店とは「<a href="../bottles/urazato/" data-track="sat_bottle_detail">メロンコットンキャンディ</a>」を、土田酒造とは「<a href="../bottles/tsuchida/" data-track="sat_bottle_detail">チョコバナナマフィン</a>」をつくりました。どちらも赤坂のチルラボでお買い求めいただけます。お持ち帰り用の在庫は店頭でお尋ねください。</p>
+      <p><a class="text-link" href="../#discover" data-track="sat_comparison">2本を見比べる →</a></p>
+      <p>次の一本には、自分たちで田植えや稲刈りをした米を使います。</p>
     </section>
 
     <section class="editorial-cta" aria-labelledby="story-next">

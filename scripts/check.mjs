@@ -26,6 +26,19 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
   assert(html.match(/<title>(.*?)<\/title>/)[1].includes(lang === 'ja' ? '赤坂の日本酒バー' : 'Sake Tasting in Akasaka'), `${file}: local tasting title`);
   checkEditorialMeta(file, html);
   checkAlternates(html, '/', '/en/');
+  assert.equal((html.match(/class="sat-card"/g) || []).length, 2, `${file}: two originals`);
+  const intro = html.split('id="sat-intro"')[1]?.split('</section>')[0] || '';
+  assert(intro.includes('sat-001-label.webp') && intro.includes(lang === 'ja' ? 'この店<br>お酒も作ってます' : 'We make<br>sake, too.'), `${file}: SAT introduction`);
+  assert(intro.includes('sat-002-label.webp') && intro.includes('href="#discover"'), `${file}: compare both labels on this page`);
+  for (const slug of ['urazato', 'tsuchida']) {
+    assert(intro.includes(`href="./bottles/${slug}/#story"`), `${file}: choose by label, ${slug}`);
+  }
+  if (lang === 'ja') assert(intro.includes('日本酒も、ジャケ買いから。') && intro.includes('そんな最初の一本を届けたい。'));
+  assert.match(html, /id="booking"[\s\S]*id="sat-intro"[\s\S]*?<\/section>\s*<section [^>]*id="discover"[\s\S]*?<\/section>\s*<section [^>]*id="field"/, `${file}: bottles between the brand introduction and rice story`);
+  assert(html.includes('id="discover"') && html.includes('id="pickup"') && html.includes('href="#pickup"'));
+  assert(html.includes(lang === 'ja' ? 'チルラボ赤坂の店頭限定' : 'In-store only at Chill Labo Akasaka'));
+  if (lang === 'ja') assert(html.includes('開けるのは<br>飲みたい日'));
+
   assert(html.includes('href="./guide/sake-tasting/#cost"') && html.includes('id="booking"'), `${file}: guide and booking`);
   if (lang === 'ja') assert(html.includes('href="./en/#pricing" data-track="english_pricing"'), 'English prices from Japanese home');
   assert(!/4時間|4-hour|4 hour/i.test(html), `${file}: removed old plan`);
@@ -175,6 +188,7 @@ for (const [file, expectedPath, needsFaq] of [
     assert(html.includes('japansake.or.jp'), `${file}: authoritative sake references`);
     assert(html.includes('日本酒度') && html.includes('酸') && html.includes('後味'), `${file}: dry-sake explanatory factors`);
   } else {
+    assert(html.includes('href="../#discover"') && !html.includes('sakearttokyo.com'), 'story links to the bar shelf');
     assert(!html.includes('『1400』') && !html.includes('毎年30蔵'), `${file}: stale brewery statistics removed`);
     assert(html.includes('/guide/sake-karakuchi/'), `${file}: guide internal link`);
   }
@@ -214,7 +228,50 @@ for (const [index, route] of tastingPaths.entries()) {
   assert(Buffer.byteLength(html) < 100_000, `${file}: HTML size budget`);
 }
 const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
-const routes = ['/', '/en/', '/story/', '/guide/sake-karakuchi/', ...tastingPaths, '/privacy/', '/en/privacy/'];
+
+const bottlePaths = [];
+for (const [slug, price, headline] of [
+  ['urazato', 2640, 'メロンの香りを<br>綿あめで包んだら'],
+  ['tsuchida', 5500, 'バナナの香り<br>ひらいていく'],
+]) {
+  const paths = [`/bottles/${slug}/`, `/en/bottles/${slug}/`];
+  bottlePaths.push(...paths);
+  for (const [index, route] of paths.entries()) {
+    const lang = index ? 'en' : 'ja';
+    const home = index ? await readFile(path.join(root, 'en/index.html'), 'utf8') : homepage;
+    const file = route.slice(1) + 'index.html';
+    const html = await readFile(path.join(root, file), 'utf8');
+    checkEditorialMeta(file, html);
+    checkAlternates(html, ...paths);
+    assert(html.includes(`<html lang="${lang}">`), `${file}: language`);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file}: one H1`);
+    const product = readGraph(html).find(node => node['@type'] === 'Product');
+    assert.equal(product.url, origin + route);
+    assert.equal(product.brand.name, 'SAKE ART TOKYO');
+    assert.equal(product.offers.priceCurrency, 'JPY');
+    assert.equal(product.offers.price, price);
+    assert.equal(product.offers.availableAtOrFrom.url, origin + (index ? '/en/' : '/') + '#pickup');
+    assert(!product.offers.availability, `${file}: stock is confirmed at the bar`);
+    const amount = '¥' + price.toLocaleString('ja-JP');
+    const card = home.split(`href="./bottles/${slug}/"`)[1]?.split('</article>')[0] || '';
+    assert(card.includes(amount) && html.includes(amount), `${file}: price in card and detail`);
+    assert(card.includes(`href="./bottles/${slug}/#story"`) && html.includes('id="story"'), `${file}: story link`);
+    assert(html.includes('href="../../#discover"') && html.includes('href="../../#pickup"'), `${file}: both return paths`);
+    assert(!/sakearttokyo\.com|buyshop\.jp|店頭受取で注文|配送注文|sat_outbound/.test(home + html), `${file}: in-store only`);
+    if (!index) {
+      assert(html.includes(`<h2>${headline}</h2>`), file);
+      if (slug === 'urazato') {
+        assert(/四段仕込み。[^<]*吟のさと/.test(html) && /やっぱり、おいしい。<\/p>\s*<\/div>/.test(html));
+        assert(!/甘酒|綿菓子/.test(html));
+      }
+    }
+    for (const match of html.matchAll(/<img\b[^>]+src="([^"]+)"/g)) {
+      await access(path.resolve(root, path.dirname(file), match[1]));
+    }
+  }
+}
+console.log('PASS bilingual in-store sales, bottle stories, pricing and store links');
+const routes = [...bottlePaths, '/', '/en/', '/story/', '/guide/sake-karakuchi/', ...tastingPaths, '/privacy/', '/en/privacy/'];
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 assert.deepEqual(locations.sort(), routes.map(route => origin + route).sort(), 'sitemap has exactly the public canonicals');
 for (const route of routes) {

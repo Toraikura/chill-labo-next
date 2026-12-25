@@ -8,13 +8,13 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const output = path.join(root, '_site');
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-for (const item of ['index.html', 'en', 'privacy', 'chappy', 'pos-backup', 'story', 'guide', 'assets', '404.html', '.nojekyll', 'robots.txt', 'sitemap.xml', 'sakebar_chilllaboakasaka', 'home', 'access', 'contact', 'archives', 'page']) {
+for (const item of ['index.html', 'en', 'privacy', 'bottles', 'chappy', 'pos-backup', 'story', 'guide', 'assets', '404.html', '.nojekyll', 'robots.txt', 'sitemap.xml', 'sakebar_chilllaboakasaka', 'home', 'access', 'contact', 'archives', 'page']) {
   await cp(path.join(root, item), path.join(output, item), { recursive: true });
 }
 
 // Content-addressed URLs prevent new HTML from using an older cached CSS/JS.
 // Keep the original files as well, so previously published URLs still resolve.
-const assets = ['assets/css/styles.css', 'assets/css/booking-layout.css', 'assets/js/site.js'];
+const assets = ['assets/css/styles.css', 'assets/css/booking-layout.css', 'assets/css/bottles.css', 'assets/js/site.js'];
 const manifest = {};
 for (const asset of assets) {
   const bytes = await readFile(path.join(output, asset));
@@ -42,6 +42,7 @@ async function versionHtml(directory) {
       const stylesheet = tag.replace(url, `${prefix}${manifest['assets/css/styles.css']}`);
       return `${stylesheet}<link rel="stylesheet" href="${prefix}${manifest['assets/css/booking-layout.css']}">`;
     });
+    html = html.replaceAll('assets/css/bottles.css', manifest['assets/css/bottles.css']);
     html = html.replace(/\bsrc=(['"])([^'"]*assets\/js\/site\.js(?:\?[^'"]*)?)\1/gi, (attribute, quote, url) => {
       const prefix = url.slice(0, url.indexOf('assets/js/site.js'));
       return `src=${quote}${prefix}${manifest['assets/js/site.js']}${quote}`;
@@ -54,6 +55,9 @@ await versionHtml(output);
 for (const route of Object.keys(pageDates)) {
   const html = await readFile(path.join(output, route, 'index.html'), 'utf8');
   if (!html.includes(manifest['assets/css/styles.css'])) throw new Error(`Missing versioned styles on ${route}`);
+  if (html.includes('class="sat-shelf ') || html.includes('class="sat-product"')) {
+    if (!html.includes(manifest['assets/css/bottles.css'])) throw new Error(`Missing bottle styles on ${route}`);
+  }
   if (html.includes('assets/js/site.js')) throw new Error(`Unversioned site script on ${route}`);
 }
 await writeFile(path.join(output, 'assets/asset-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
