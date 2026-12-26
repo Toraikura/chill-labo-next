@@ -1,5 +1,5 @@
 // The shelf, the two product pages and their translations share the same bottle data.
-// All purchase directions lead to the bar's own address and current opening hours.
+// Distinguish in-store sales from BASE orders while keeping the site's links local.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { esc } from './booking.mjs';
@@ -32,11 +32,13 @@ function directions(lang, home = '') {
 
 function inStore(lang, detail = false) {
   const t = tFor(lang);
-  const title = t('チルラボ赤坂の店頭限定', 'In-store only at Chill Labo Akasaka');
-  const rule = t('在庫はご来店時にスタッフまでお尋ねください。', 'Please ask our staff which bottles are available when you visit.');
+  const title = t('チルラボ赤坂で店頭販売', 'In store at Chill Labo Akasaka');
+  const rule = t('店頭在庫はご来店時にスタッフまでお尋ねください。', 'Please ask our staff about in-store availability when you visit.');
+  const online = t('配送・店頭受取のご注文は、別サイトの公式ショップ（BASE）で承ります。', 'For delivery or pickup at the bar, order from our separate online shop on BASE.');
   return `<div class="sat-receipt">
     <p class="sat-receipt-title">${placePin}${title}</p>
     <p class="sat-rule">${rule}</p>
+    <p class="sat-rule">${online}</p>
     ${detail ? `<p class="sat-place">${t('東京都港区赤坂4-3-27 1階', '1F, 4-3-27 Akasaka, Minato-ku, Tokyo')}</p>` : ''}
   </div>`;
 }
@@ -117,7 +119,7 @@ function renderDetail(lang, p, other, { origin, indexable, analyticsHead }) {
   const assets = t('../../assets/', '../../../assets/');
   const name = `${p.tag} ${p.display}`;
   const title = t(`${name}｜赤坂の店頭で販売｜SAKE ART TOKYO`, `${name} | Chill Labo Akasaka | SAKE ART TOKYO`);
-  const desc = `${name} ${p.yen} / 720mL${t('。', '. ')}${p.lead}${t('チルラボ赤坂で店頭販売。', ' Available in store at Chill Labo Akasaka.')}`;
+  const desc = `${name} ${p.yen} / 720mL${t('。', '. ')}${t('チルラボ赤坂で店頭販売。店頭在庫はスタッフにご確認ください。配送・店頭受取は公式ショップ（BASE）で注文できます。', 'Ask staff at Chill Labo Akasaka about in-store stock. Order delivery or pickup through our shop on BASE. ')}${p.lead}`;
   const image = origin + '/assets/sat-shop/' + p.image;
   const homeUrl = origin + t('/', '/en/');
   const alcohol = p.abv ? t(`　/　アルコール分 ${p.abv}%`, `　/　${p.abv}% ABV`) : '';
@@ -130,19 +132,7 @@ function renderDetail(lang, p, other, { origin, indexable, analyticsHead }) {
       {
         '@type': 'WebPage', '@id': url + '#page', url, name: title, inLanguage: lang,
         dateModified: pageDates[pathFor(lang, p.slug)],
-        mainEntity: { '@id': url + '#bottle' }, breadcrumb: { '@id': url + '#breadcrumb' },
-      },
-      {
-        '@type': 'Product', '@id': url + '#bottle', name, url, image, description: p.lead,
-        brand: { '@type': 'Brand', name: 'SAKE ART TOKYO' },
-        manufacturer: { '@type': 'Organization', name: p.brewery }, size: '720 mL',
-        offers: {
-          '@type': 'Offer', url: url + '#in-store', price: p.price, priceCurrency: 'JPY',
-          availableAtOrFrom: {
-            '@type': 'BarOrPub', '@id': origin + '/#chill-labo-akasaka',
-            name: 'Chill Labo Akasaka', url: homeUrl + '#pickup',
-          },
-        },
+        description: desc, image, breadcrumb: { '@id': url + '#breadcrumb' },
       },
       {
         '@type': 'BreadcrumbList', '@id': url + '#breadcrumb', itemListElement: [
@@ -173,7 +163,7 @@ ${analyticsHead}<link rel="icon" href="${assets}favicon.svg"><link rel="styleshe
     <figure><img class="sat-poster" src="${assets}sat-shop/${p.image}" alt="${esc(p.alt)}" width="900" height="${p.h}" fetchpriority="high"></figure>
     <div class="sat-name"><p class="sat-mark">${esc(p.where)}　/　${esc(p.brewery)} × SAT</p>
       <h1 id="bottle-title"><span class="sat-tag">${esc(p.tag)}</span> ${split(lang, p.name1, p.name2)}</h1>
-      <div class="sat-quick"><span>${p.yen} ${t('税込','incl. tax')}　/　720mL</span><a href="#in-store">${t('店頭での購入','In-store sales')} ↓</a></div>
+      <div class="sat-quick"><span>${p.yen} ${t('税込','incl. tax')}　/　720mL</span><a href="#in-store">${t('購入方法','How to buy')} ↓</a></div>
     </div>
     <div class="sat-selection" id="in-store"><p class="sat-desc">${esc(p.lead)}</p>
       <a href="#story" class="sat-down">${t('この一本ができるまで','The story behind this bottle')} ↓</a>

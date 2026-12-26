@@ -36,7 +36,6 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
   if (lang === 'ja') assert(intro.includes('日本酒も、ジャケ買いから。') && intro.includes('そんな最初の一本を届けたい。'));
   assert.match(html, /id="booking"[\s\S]*id="sat-intro"[\s\S]*?<\/section>\s*<section [^>]*id="discover"[\s\S]*?<\/section>\s*<section [^>]*id="field"/, `${file}: bottles between the brand introduction and rice story`);
   assert(html.includes('id="discover"') && html.includes('id="pickup"') && html.includes('href="#pickup"'));
-  assert(html.includes(lang === 'ja' ? 'チルラボ赤坂の店頭限定' : 'In-store only at Chill Labo Akasaka'));
   if (lang === 'ja') assert(html.includes('開けるのは<br>飲みたい日'));
 
   assert(html.includes('href="./guide/sake-tasting/#cost"') && html.includes('id="booking"'), `${file}: guide and booking`);
@@ -245,19 +244,28 @@ for (const [slug, price, headline] of [
     checkAlternates(html, ...paths);
     assert(html.includes(`<html lang="${lang}">`), `${file}: language`);
     assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file}: one H1`);
-    const product = readGraph(html).find(node => node['@type'] === 'Product');
-    assert.equal(product.url, origin + route);
-    assert.equal(product.brand.name, 'SAKE ART TOKYO');
-    assert.equal(product.offers.priceCurrency, 'JPY');
-    assert.equal(product.offers.price, price);
-    assert.equal(product.offers.availableAtOrFrom.url, origin + (index ? '/en/' : '/') + '#pickup');
-    assert(!product.offers.availability, `${file}: stock is confirmed at the bar`);
+    const graph = readGraph(html);
+    const page = graph.find(node => node['@type'] === 'WebPage');
+    const crumbs = graph.find(node => node['@type'] === 'BreadcrumbList');
+    assert.equal(page.url, origin + route);
+    assert.equal(page.inLanguage, lang);
+    assert(page.description.includes('BASE') && page.description.includes(index ? 'delivery or pickup' : '配送・店頭受取'));
+    assert.equal(page.breadcrumb['@id'], crumbs['@id']);
+    assert.deepEqual(crumbs.itemListElement.map(item => item.position), [1, 2]);
+    assert(crumbs.itemListElement.every(item => item.name && item['@type'] === 'ListItem'));
+    assert.equal(crumbs.itemListElement[0].item, origin + (index ? '/en/' : '/'));
+    assert(!/"(?:Product|Offer|AggregateOffer|offers|review|aggregateRating)"/.test(JSON.stringify(graph)), file);
+    for (const content of [home, html]) {
+      assert(!/店頭限定|in-store only/i.test(content), file);
+      assert(content.includes(index ? 'in-store availability' : '店頭在庫'), file);
+      assert(content.includes(index ? 'delivery or pickup at the bar' : '配送・店頭受取') && content.includes('BASE'), file);
+    }
     const amount = '¥' + price.toLocaleString('ja-JP');
     const card = home.split(`href="./bottles/${slug}/"`)[1]?.split('</article>')[0] || '';
     assert(card.includes(amount) && html.includes(amount), `${file}: price in card and detail`);
     assert(card.includes(`href="./bottles/${slug}/#story"`) && html.includes('id="story"'), `${file}: story link`);
     assert(html.includes('href="../../#discover"') && html.includes('href="../../#pickup"'), `${file}: both return paths`);
-    assert(!/sakearttokyo\.com|buyshop\.jp|店頭受取で注文|配送注文|sat_outbound/.test(home + html), `${file}: in-store only`);
+    assert(!/sakearttokyo\.com|buyshop\.jp|店頭受取で注文|配送注文|sat_outbound/.test(home + html), `${file}: no external checkout links`);
     if (!index) {
       assert(html.includes(`<h2>${headline}</h2>`), file);
       if (slug === 'urazato') {
