@@ -1,6 +1,7 @@
 // The published rates are tax-inclusive, per guest. Course prices include food.
 export const firstHour = 3300;
 export const extraQuarterHour = 275;
+export const eveningCover = 550;
 export const foodCourses = [
   { hours: 2, price: 6600 },
   { hours: 3, price: 8800 },
@@ -22,5 +23,8 @@ export function tastingCopy(lang) {
   const odenAvailability = en
     ? 'Oden is available every day we’re open.'
     : 'おでんは営業日毎日ご用意しています。';
-  return { money, rate, courseTerms, courses, odenAvailability };
+  const tableCharge = en
+    ? `For à la carte orders in the evening, the cover charge is ${money(eveningCover)} per person, including tax. There is no cover charge with a paid sake tasting plan or at lunch.`
+    : `夜の単品利用はお一人様${money(eveningCover)}（税込）のカバーチャージがかかります。有料の日本酒飲み比べプランとランチは、チャージなしです。`;
+  return { money, rate, courseTerms, courses, odenAvailability, tableCharge };
 }

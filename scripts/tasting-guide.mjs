@@ -1,4 +1,5 @@
 import { firstHour, extraQuarterHour, tastingCopy } from './tasting.mjs';
+import { visitInfo } from './visit.mjs';
 import { bookingMethods, phoneLink } from './booking.mjs';
 
 export function tastingGuide(origin, lang) {
@@ -6,7 +7,8 @@ export function tastingGuide(origin, lang) {
   const t = (ja, english) => en ? english : ja;
   const paths = { ja: '/guide/sake-tasting/', en: '/en/guide/sake-tasting/' };
   const home = `${origin}${en ? '/en/' : '/'}`;
-  const { money, rate, courses, odenAvailability } = tastingCopy(lang);
+  const { barHours, holidayHours } = visitInfo(lang);
+  const { money, rate, courses, odenAvailability, tableCharge } = tastingCopy(lang);
   const title = t('初めての日本酒飲み比べ｜1人・2人の料金と楽しみ方｜チルラボ赤坂', 'Sake Tasting Prices for One or Two | Chill Labo Akasaka');
   const ninetyMinutes = firstHour + 2 * extraQuarterHour;
   const description = t(
@@ -21,7 +23,8 @@ export function tastingGuide(origin, lang) {
   <div class="editorial-body wrap">
     <section class="editorial-summary tasting-cost" id="cost" aria-labelledby="cost-heading">
       <h2 id="cost-heading">${t('何分で、いくら？', 'What does a tasting cost?')}</h2>
-      <p>${rate} ${t('飲み比べにはチャージがかかりません。料理は別注文です。', 'There is no table charge with the tasting plan. Food is ordered separately.')}</p>
+      <p>${rate} ${t('料理は別注文です。', 'Food is ordered separately.')}</p>
+      <p>${tableCharge}</p>
       <table>
         <caption>${t('飲み比べ料金（税込・料理別）', 'Tasting prices in yen, tax included. Food is extra.')}</caption>
         <thead><tr><th scope="col">${t('滞在時間', 'Time')}</th><th scope="col">${t('1名', 'One guest')}</th><th scope="col">${t('2名合計', 'Two guests')}</th></tr></thead>
@@ -50,6 +53,7 @@ export function tastingGuide(origin, lang) {
         <h2 id="food-heading">${t('おでんを添える？<br>料理付きにする？', 'Oden on the side or a food course?')}</h2>
         <p>${odenAvailability}${t('飲み比べに単品で追加できるので、一人で少しつまみたいときにもどうぞ。', ' You can order a portion of oden, a Japanese dish simmered in broth, alongside your tasting. It’s also an option for solo guests.')}</p>
         <p>${courses}</p>
+        <p><a class="text-link" href="${home}guide/groups/" data-track="group_guide">${t('団体予約の人数別予算と席の配置', 'Group prices and seating')}</a></p>
         <a class="text-link" href="${home}#courses">${t('コースの料理と予約条件を見る', 'See the dishes and booking terms')}</a>
       </div>
       <figure><img src="${origin}/assets/images/02-oden-900.webp" srcset="${origin}/assets/images/02-oden-480.webp 480w, ${origin}/assets/images/02-oden-900.webp 900w" sizes="(max-width: 900px) 90vw, 380px" width="900" height="900" alt="${t('チルラボ赤坂で出汁を含ませたおでん', 'Oden simmering in broth at Chill Labo Akasaka')}" loading="lazy" decoding="async"></figure>
@@ -57,7 +61,8 @@ export function tastingGuide(origin, lang) {
 
     <section class="editorial-cta" id="visit" aria-labelledby="visit-heading">
       <h2 id="visit-heading">${t('飲み比べのご予約', 'Book a table')}</h2>
-      <p>${t('LINEではトークに「予約」と送ってください。LINEとInstagramのDMは、スタッフの返信で予約が確定します。', 'On LINE, send “reservation” in the chat. For LINE and Instagram DM, your booking is confirmed when our staff replies.')}</p>
+      <p>${barHours} ${holidayHours.join(en ? ' ' : '')}</p>
+      <p>${t('LINEではトークに「予約」と送ってください。LINEとInstagramのDMは、スタッフの返信で予約が確定します。', 'On LINE, send “予約” (reservation) in the chat. For LINE and Instagram DM, your booking is confirmed when our staff replies.')}</p>
       <div class="guide-providers">${bookingMethods(lang, 'button button-outline')}</div>
       <p>${t('当日16時以降のご予約はお電話で。', 'For same-day reservations after 16:00 JST, please call ')}${phoneLink(lang)}${t('', '.')}</p>
       <p>${t('空席があれば予約なしでもご利用いただけます。赤坂駅・赤坂見附駅から徒歩約5分、東京都港区赤坂4-3-27の1階です。', 'Walk-ins are welcome when seats are available. Find us on the ground floor (1F) at 4-3-27 Akasaka, Minato-ku, Tokyo, about a five-minute walk from Akasaka or Akasaka-mitsuke Station.')}</p>

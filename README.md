@@ -22,6 +22,8 @@ npm run package
 - `scripts/build.mjs`：日英共通の本文・リンク・メタ情報の編集元。`index.html`、`en/index.html`、`404.html`、`robots.txt`、`sitemap.xml`と旧URLの互換案内を生成します。生成HTMLだけの手修正は次のビルドで失われます。
 - `scripts/bottles.json` はSAKE ART TOKYOの2銘柄の税込価格、商品写真と日英文案の共通編集元です。`scripts/bottles.mjs` がトップの `#sat-intro`（ラベルから物語へ）、`#discover`（2本の店頭販売）と日英の商品ページ `bottles/urazato/`、`bottles/tsuchida/` を生成します。店頭で在庫を確認し、購入する形です。営業時間は両方とも既存のアクセス欄 `#pickup` を参照します。BASEの注文や在庫には接続しません。
 - `scripts/tasting.mjs` で飲み比べと料理付きコースの税込料金、おでんの提供日を管理します。日英トップ、FAQ、メニューの構造化データ、記事の料金例が参照します。
+- `scripts/visit.mjs` は日英の休業日と営業時間、ランチ・席の案内を管理します。期限の過ぎた特別営業は次のビルドから除外します。公開中の静的HTMLは再配信まで変わりません。売り切れで変わるランチ終了時刻は固定していません。
+- `scripts/groups.mjs` は `/guide/groups/` と `/en/guide/groups/` の団体利用案内を生成します。コース料金・二次会の例は `scripts/tasting.mjs` から計算します。
 - `scripts/editorial.mjs` で `/story/`、`/guide/sake-karakuchi/` と記事の共通部分を生成します。`scripts/tasting-guide.mjs` は `/guide/sake-tasting/` と `/en/guide/sake-tasting/` の料金例や注文方法を担当します。
 - `scripts/page-dates.mjs` は商品、記事とトップの更新日をサイトマップと構造化データで共有します。内容が変わったページだけ更新します。
 - `scripts/build-production.mjs`：本番ドメインと検索許可を指定するローカル生成用入口。`npm run build:production` で実行でき、DNSやPagesの設定は変更しません。
@@ -41,7 +43,7 @@ python3 -m http.server 8080
 ## 表示内容と予約先
 
 - 飲み比べは最初の1時間が1名3,300円、以降は15分ごとに275円で自動延長です。税込、料理別、チャージなしです。
-- 単品のみのチャージは平日1名550円（税込）、土日無料です。おでんは営業日毎日提供します。
+- 夜の単品利用は1名550円（税込）のカバーチャージがかかります。有料の飲み比べプランとランチはチャージなしです。おでんは営業日毎日提供します。
 - 料理付きコースは2時間6,600円、3時間8,800円（各1名税込）。月〜金の2〜16名で、2日前までの予約が必要です。
 - 予約先はLINE、Instagram DM、食べログ、ぐるなびです。LINEとDMは返信後に確定します。17名以上、貸切、当日16時以降の予約は電話で相談を受けます。
 - バーは1階25席です。お子様連れはランチを含む営業時間内の17時まで利用できます。お客様用コンセントはありません。
@@ -57,8 +59,8 @@ python3 -m http.server 8080
 | `SITE_INDEXABLE` | 未指定時は検索対象外。日英HTMLに `noindex,follow` |
 | `GA_MEASUREMENT_ID` | 本番 `https://chilllabo.tokyo` だけで使用。未指定時は `G-GL74MVB738`。GitHub previewでは送信しない |
 | canonical / hreflang | 設定したoriginから日英の自己参照canonicalと相互の言語URLを生成 |
-| robots.txt | `GPTBot` は `Disallow: /`、その他は `Allow: /`。本番の検索許可時のみSitemap行を追加 |
-| sitemap.xml | 日英トップ、日英飲み比べガイド、ストーリー、辛口ガイド、日英プライバシーポリシーの8 URL。旧URLや404は除外 |
+| robots.txt | `GPTBot` は `Disallow: /`、`OAI-SearchBot` とその他は `Allow: /`。本番の検索許可時のみSitemap行を追加 |
+| sitemap.xml | 日英トップ、日英飲み比べガイド、日英団体予約ガイド、日英2銘柄の商品詳細、ストーリー、辛口ガイド、日英プライバシーポリシーの14 URL。旧URLや404は除外 |
 
 GitHubのプロジェクト配下の `robots.txt` を、ドメインルートのクローラー制御と同一視しません。確認用公開の検索除外はHTMLの `noindex` で示します。GoogleやAIサービスの到達・掲載・引用を確認したという意味ではありません。
 
