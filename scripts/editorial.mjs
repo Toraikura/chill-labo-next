@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pageDates } from './page-dates.mjs';
 import { tastingCopy } from './tasting.mjs';
+import { groupGuide } from './groups.mjs';
 import { tastingGuide } from './tasting-guide.mjs';
 
 const esc = value => String(value)
@@ -360,10 +361,11 @@ export async function buildEditorialPages({ root, origin, indexable, analyticsHe
   await writeFile(path.join(storyDir, 'index.html'), storyPage({ origin, indexable, analyticsHead }));
   await writeFile(path.join(guideDir, 'index.html'), guidePage({ origin, indexable, analyticsHead }));
   for (const lang of ['ja', 'en']) {
-    const guide = tastingGuide(origin, lang);
-    const directory = path.join(root, guide.canonicalPath);
-    await mkdir(directory, { recursive: true });
-    const html = pageShell({ origin, indexable, analyticsHead, ...guide });
-    await writeFile(path.join(directory, 'index.html'), html);
+    for (const guide of [tastingGuide(origin, lang), groupGuide(origin, lang)]) {
+      const directory = path.join(root, guide.canonicalPath);
+      await mkdir(directory, { recursive: true });
+      const html = pageShell({ origin, indexable, analyticsHead, ...guide });
+      await writeFile(path.join(directory, 'index.html'), html);
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { tokyoDay, visitInfo } from './visit.mjs';
 import { readFile, access, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -86,21 +87,19 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
   const periods = schema.openingHoursSpecification;
   assert.deepEqual(periods.map(({ dayOfWeek, opens, closes, validFrom, validThrough }) =>
     [dayOfWeek, opens, closes, validFrom, validThrough]), [
-    [['Monday', 'Tuesday', 'Thursday', 'Friday'], '11:00', '17:00', '2026-12-01', '2026-12-25'],
-    [['Wednesday'], '11:00', '14:30', '2026-12-02', '2026-12-25'],
     [['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], '17:00', '23:00', undefined, undefined],
     [['Saturday'], '12:00', '23:00', '2027-01-04', undefined],
     [['Sunday'], '00:00', '00:00', '2027-01-04', undefined],
-  ], `${file}: December lunch expires, evening, Saturday and closed Sunday hours`);
+  ], `${file}: evening, Saturday and closed Sunday hours`);
   const yearend = schema.specialOpeningHoursSpecification;
   assert.deepEqual(yearend.map(({ validFrom, validThrough, opens, closes }) => [validFrom, validThrough, opens, closes]), [
     ['2026-12-26', '2026-12-30', '17:00', '23:00'],
     ['2026-12-31', '2027-01-03', '00:00', '00:00'],
     ['2027-01-09', '2027-01-11', '00:00', '00:00'],
-  ], `${file}: year-end exceptions and both closure periods`);
+  ].filter(([, end]) => end >= tokyoDay), `${file}: year-end exceptions and both closure periods`);
   const visits = html.split('id="hours"')[1]?.split('id="booking"')[0] || '';
   const questions = html.split('id="faq"')[1].split('</section>')[0].split('<details>');
-  const weekendFAQ = questions.find(q => q.includes(lang === 'ja' ? '土日も日本酒' : 'taste sake on weekends'));
+  const weekendFAQ = questions.find(q => q.includes(lang === 'ja' ? '昼から日本酒' : 'try sake in the afternoon'));
   const lunchFAQ = questions.find(q => q.includes(lang === 'ja' ? 'ランチは何曜日' : 'When do you serve lunch?'));
   const lunch = schema.additionalProperty.find(item => item.name === (lang === 'ja' ? 'ランチの提供時間' : 'Lunch hours'));
   assert(lunch && lunchFAQ?.includes(`<p>${lunch.value}</p>`), `${file}: visible lunch FAQ matches structured description`);
@@ -110,19 +109,30 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
     assert(visits.includes(fact) && lunch.value.includes(fact), `${file}: lunch information in Visit and FAQ: ${fact}`);
   }
   for (const fact of lang === 'ja'
-    ? ['12月21・22・24・25日は11:00〜17:00', '23日は11:00〜14:30（L.O. 14:00）', '1月5日（火）から再開', '通常営業時間（2027年1月4日から）', '夜営業（月〜金）</dt><dd>17:00–23:00', '土曜</dt><dd>12:00–23:00', '日曜</dt><dd>定休日', 'ランチ（火〜土）']
-    : ['Dec 21, 22, 24 and 25, 11:00–17:00', 'Dec 23, 11:00–14:30 (last order 14:00)', 'Lunch resumes on Tuesday, Jan 5', 'Regular hours from January 4, 2027', 'Mon–Fri evenings</dt><dd>17:00–23:00', 'Saturday</dt><dd>12:00–23:00', 'Sunday</dt><dd>Closed', 'Lunch Tuesday–Saturday']) {
+    ? ['通常営業時間（2027年1月4日から）', '夜営業（月〜金）</dt><dd>17:00–23:00', '土曜</dt><dd>12:00–23:00', '日曜</dt><dd>定休日', 'ランチ（火〜土）']
+    : ['Regular hours from January 4, 2027', 'Mon–Fri evenings</dt><dd>17:00–23:00', 'Saturday</dt><dd>12:00–23:00', 'Sunday</dt><dd>Closed', 'Lunch Tuesday–Saturday']) {
     assert(visits.includes(fact), `${file}: hours section: ${fact}`);
   }
-  assert(weekendFAQ?.includes(lang === 'ja' ? '土曜も12:00〜23:00' : 'Saturdays from 12:00 to 23:00')
+  assert(weekendFAQ?.includes(lang === 'ja' ? '土曜は12:00〜23:00' : 'Saturdays from 12:00 to 23:00')
     && weekendFAQ.includes(lang === 'ja' ? '日曜は定休日' : 'closed on Sundays'), `${file}: regular weekend FAQ`);
   assert(!/13:00[–〜]20:00|13時から20時|土日祝休み|別途ご案内|announce January lunch|19:30/.test(visits + weekendFAQ + lunchFAQ), `${file}: no superseded weekend or January guidance`);
-  for (const date of lang === 'ja'
-    ? ['2026年12月26日〜30日', '17:00〜23:00', '12月31日〜2027年1月3日', '1月9日〜11日', '休業']
-    : ['Dec 26–30, 2026', '17:00–23:00', 'Dec 31, 2026–Jan 3, 2027', 'Jan 9–11, 2027', 'Closed']) {
+  const reference = visitInfo(lang);
+  for (const date of reference.holidayHours) {
     assert(visits.includes(date) && weekendFAQ.includes(date), `${file}: holiday hours in Visit and weekend FAQ: ${date}`);
   }
-  assert(visits.includes(lang === 'ja' ? '1月4日（月）のバー営業は17:00〜23:00' : 'Bar service on Monday, Jan 4, is 17:00–23:00'), `${file}: New Year reopening is bar service`);
+  if (tokyoDay <= '2027-01-05') {
+    assert(visits.includes(lang === 'ja' ? '1月4日（月）のバー営業は17:00〜23:00' : 'Bar service on Monday, Jan 4, is 17:00–23:00'));
+    assert(visits.includes(lang === 'ja' ? '1月5日（火）から再開' : 'Lunch resumes on Tuesday, Jan 5'));
+  }
+  const charge = schema.additionalProperty.find(p => p.name === (lang === 'ja' ? 'チャージ' : 'Table charge')).value;
+  assert(lang === 'ja' ? /夜の単品.*550円.*税込.*有料.*飲み比べ.*ランチ.*チャージなし/.test(charge)
+    : /à la carte.*evening.*¥550 per person.*tax.*no cover charge.*paid sake tasting.*lunch/.test(charge));
+  assert.equal(html.split('<body')[1].split(charge).length - 1, 2, `${file}: fee matches visible prices and FAQ`);
+  assert(html.includes('id="lunch"') && html.includes('data-track="booking_hours"'));
+  assert(html.includes('href="./guide/groups/"') && html.includes('data-track="group_guide"'));
+  assert(html.split('id="booking"')[1].includes(reference.barHours), `${file}: day off near booking links`);
+  assert(schema.additionalProperty.some(p => p.value === reference.seating) && html.split('id="faq"')[1].includes(reference.seating));
+  assert(!/14:30|12月21|Dec 21|土日は無料|weekday table charge|on Saturdays or Sundays/i.test(html), `${file}: outdated fee or lunch hours`);
   assert(!schema.aggregateRating && !schema.review && !schema.geo, `${file}: no unverified rating or coordinates`);
   const canonical = html.match(/rel="canonical" href="([^"]+)"/)[1];
   assert.equal(schema.url, canonical);
@@ -229,6 +239,35 @@ for (const [index, route] of tastingPaths.entries()) {
 }
 const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
 
+for (const lang of ['ja','en']) {
+  assert.equal(visitInfo(lang,'2026-12-29').holidayHours.length, 3);
+  assert.equal(visitInfo(lang,'2026-12-31').holidayHours.length, 2);
+  assert.equal(visitInfo(lang,'2027-01-04').holidayHours.length, 1);
+  assert.equal(visitInfo(lang,'2027-01-12').holidayHours.length, 0);
+  assert(!visitInfo(lang,'2027-01-12').reopening);
+}
+const groupPaths = ['/guide/groups/', '/en/guide/groups/'];
+for (const [index, route] of groupPaths.entries()) {
+  const file = route.slice(1) + 'index.html';
+  const html = await readFile(path.join(root, file), 'utf8');
+  const taste = await readFile(path.join(root, tastingPaths[index], 'index.html'), 'utf8');
+  const home = index ? '/en/' : '/';
+  checkEditorialMeta(file, html);
+  checkAlternates(html, ...groupPaths);
+  const graph = readGraph(html);
+  assert.equal(graph.find(x => x['@type'] === 'Article').mainEntityOfPage, origin + route);
+  assert.equal(graph.find(x => x['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, origin + route);
+  const totals = [...html.matchAll(/<td>¥?([\d,]+)円?<\/td>/g)].map(m => Number(m[1].replaceAll(',', '')));
+  assert.deepEqual(totals, [4,6,8,10,12,16].flatMap(n => [6600*n,8800*n]), file);
+  assert(html.includes('30,800') && html.includes('3,850') && html.includes('275'));
+  const facts = visitInfo(index ? 'en' : 'ja');
+  assert(html.includes(facts.seating) && taste.includes('550') && taste.includes(origin + route));
+  for (const fact of [facts.barHours, ...facts.holidayHours]) assert(html.includes(fact) && taste.includes(fact), file);
+  for (const id of ['budget','tasting','seats','book']) assert(html.includes('id="' + id + '"') && html.includes('href="#' + id + '"'));
+  for (const link of ['#courses','#access','#booking','guide/sake-tasting/#cost']) assert(html.includes(origin + home + link));
+  for (const action of ['line_outbound','reservation_outbound','phone_click']) assert(html.includes('data-track="' + action + '"'));
+}
+console.log('PASS group prices, seats, bilingual booking guidance and dated closures');
 const bottlePaths = [];
 for (const [slug, price, headline] of [
   ['urazato', 2640, 'メロンの香りを<br>綿あめで包んだら'],
@@ -271,12 +310,24 @@ for (const [slug, price, headline] of [
   }
 }
 console.log('PASS bilingual in-store sales, bottle stories, pricing and store links');
-const routes = [...bottlePaths, '/', '/en/', '/story/', '/guide/sake-karakuchi/', ...tastingPaths, '/privacy/', '/en/privacy/'];
+const routes = [...groupPaths, ...bottlePaths, '/', '/en/', '/story/', '/guide/sake-karakuchi/', ...tastingPaths, '/privacy/', '/en/privacy/'];
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 assert.deepEqual(locations.sort(), routes.map(route => origin + route).sort(), 'sitemap has exactly the public canonicals');
 for (const route of routes) {
   const html = await readFile(path.join(root, route, 'index.html'), 'utf8');
   assert(html.includes(`rel="canonical" href="${origin}${route}"`), `${route}: self-canonical`);
+  assert(!/土日(?:は)?(?:チャージ)?無料|weekday table charge|14:30|tablecheck/i.test(html), route + ': old information');
+  assert.equal((html.match(/<h1\b/g) || []).length, 1, route + ': one H1');
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length, route + ': duplicate ID');
+  for (const [,link] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const resolved = new URL(link, origin + route);
+    if (!resolved.href.startsWith(origin + '/')) continue;
+    const rel = decodeURIComponent(resolved.href.slice(origin.length).split(/[?#]/)[0]);
+    const dest = path.join(root, rel, rel.endsWith('/') ? 'index.html' : '');
+    await access(dest);
+    if (resolved.hash) assert((await readFile(dest, 'utf8')).includes('id="' + resolved.hash.slice(1) + '"'), route + ' → ' + link);
+  }
   if (route.endsWith('/privacy/')) continue;
   const node = readGraph(html).find(node => ['WebPage', 'Article'].includes(node['@type']));
   assert.match(node.dateModified, /^\d{4}-\d{2}-\d{2}$/);
@@ -284,5 +335,6 @@ for (const route of routes) {
 }
 const robots = await readFile(path.join(root, 'robots.txt'), 'utf8');
 assert(robots.includes('User-agent: *\nAllow: /') && robots.includes('User-agent: GPTBot\nDisallow: /'), 'Search access and GPTBot opt-out');
+assert(robots.includes('User-agent: OAI-SearchBot\nAllow: /'), 'Allow search independently of training');
 assert.equal(robots.includes('Sitemap: https://chilllabo.tokyo/sitemap.xml'), production);
 console.log('Legacy routes, tasting guides, editorial pages and sitemap checks passed.');
