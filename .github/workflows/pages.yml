@@ -4,18 +4,36 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+  # UTC 15:17 = 00:17 JST on Jan 4, 6 and 12. Refresh only the 2027 notices.
+  schedule:
+    - cron: '17 15 3,5,11 1 *'
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
+  calendar:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      due: ${{ steps.today.outputs.due }}
+    steps:
+      - id: today
+        run: |
+          case "$(TZ=Asia/Tokyo date +%F)" in
+            2027-01-04|2027-01-06|2027-01-12) echo "due=true" >> "$GITHUB_OUTPUT" ;;
+          esac
+
   deploy:
+    needs: calendar
+    if: >-
+      ${{ !cancelled() && (github.event_name != 'schedule' || needs.calendar.outputs.due == 'true') }}
+    concurrency:
+      group: pages
+      cancel-in-progress: ${{ github.event_name != 'schedule' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -23,6 +41,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.sha }}
 
       - name: Set up Node
         uses: actions/setup-node@v4
