@@ -22,7 +22,7 @@ npm run package
 - `scripts/build.mjs`：日英共通の本文・リンク・メタ情報の編集元。`index.html`、`en/index.html`、`404.html`、`robots.txt`、`sitemap.xml`と旧URLの互換案内を生成します。生成HTMLだけの手修正は次のビルドで失われます。
 - `scripts/bottles.json` はSAKE ART TOKYOの2銘柄の税込価格、商品写真と日英文案の共通編集元です。`scripts/bottles.mjs` がトップの `#sat-intro`（ラベルから物語へ）、`#discover`（2本の店頭販売）と日英の商品ページ `bottles/urazato/`、`bottles/tsuchida/` を生成します。店頭で在庫を確認し、購入する形です。営業時間は両方とも既存のアクセス欄 `#pickup` を参照します。BASEの注文や在庫には接続しません。
 - `scripts/tasting.mjs` で飲み比べと料理付きコースの税込料金、おでんの提供日を管理します。日英トップ、FAQ、メニューの構造化データ、記事の料金例が参照します。
-- `scripts/visit.mjs` は日英の休業日と営業時間、ランチ・席の案内を管理します。期限の過ぎた特別営業は次のビルドから除外します。公開中の静的HTMLは再配信まで変わりません。売り切れで変わるランチ終了時刻は固定していません。
+- `scripts/visit.mjs` は日英の休業日と営業時間、ランチ・席の案内を管理します。期限の過ぎた特別営業は次のビルドから除外します。2027年1月4日、6日、12日の各日0時17分（日本時間）に再ビルドを予約し、終了した案内を日英トップとガイドから順に除きます。定刻は目安です。次回の臨時営業を追加する際は有効期限の翌日を配信設定と更新日に反映します。売り切れで変わるランチ終了時刻は固定していません。
 - `scripts/groups.mjs` は `/guide/groups/` と `/en/guide/groups/` の団体利用案内を生成します。コース料金・二次会の例は `scripts/tasting.mjs` から計算します。
 - `scripts/editorial.mjs` で `/story/`、`/guide/sake-karakuchi/` と記事の共通部分を生成します。`scripts/tasting-guide.mjs` は `/guide/sake-tasting/` と `/en/guide/sake-tasting/` の料金例や注文方法を担当します。
 - `scripts/page-dates.mjs` は商品、記事とトップの更新日をサイトマップと構造化データで共有します。内容が変わったページだけ更新します。
@@ -64,7 +64,7 @@ python3 -m http.server 8080
 
 GitHubのプロジェクト配下の `robots.txt` を、ドメインルートのクローラー制御と同一視しません。確認用公開の検索除外はHTMLの `noindex` で示します。GoogleやAIサービスの到達・掲載・引用を確認したという意味ではありません。
 
-`.github/workflows/pages.yml` はmainへのpush／手動実行で、Node 22によるbuild・check・packageの後に `_site/` をGitHub Pagesへ配信します。リポジトリ変数は `SITE_ORIGIN=https://chilllabo.tokyo`、`SITE_INDEXABLE=true` に設定済み。Pagesの独自ドメインも `chilllabo.tokyo` に設定済みです。変数が未設定の場合に限り、上記の確認用設定へ戻ります。
+`.github/workflows/pages.yml` はmainへのpush、手動実行、上記の年始案内の更新時に、Node 22によるbuild・check・packageの後に `_site/` をGitHub Pagesへ配信します。リポジトリ変数は `SITE_ORIGIN=https://chilllabo.tokyo`、`SITE_INDEXABLE=true` に設定済み。Pagesの独自ドメインも `chilllabo.tokyo` に設定済みです。変数が未設定の場合に限り、上記の確認用設定へ戻ります。
 
 本番用のローカル確認は次のとおりです。Actions側の変数設定やドメイン切替とは別の操作です。
 

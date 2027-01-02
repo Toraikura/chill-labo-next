@@ -28,6 +28,24 @@ export function visitInfo(lang, day = tokyoDay) {
   const en = lang === 'en';
   const t = (ja, english) => en ? english : ja;
   const upcoming = calendar.filter(period => period.validThrough >= day);
+  const closedDates = upcoming.filter(period => period.opens === '00:00' && period.closes === '00:00');
+  const shortDate = (date, includeMonth) => {
+    const [, month, dayOfMonth] = date.split('-').map(Number);
+    if (!includeMonth) return String(dayOfMonth);
+    if (!en) return month + '/' + dayOfMonth;
+    return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(new Date(date));
+  };
+  const ranges = closedDates.map(({ validFrom, validThrough }) => {
+    const firstOfYear = day.slice(0, 4) + '-01-01';
+    const start = validFrom < firstOfYear ? firstOfYear : validFrom;
+    const label = shortDate(start, true);
+    if (start === validThrough) return label;
+    return label + t('〜', '–') + shortDate(validThrough, start.slice(0, 7) !== validThrough.slice(0, 7));
+  });
+  const closed = t('日曜定休', 'Closed Sundays');
+  const bookingNote = ranges.length
+    ? t(closed + '｜' + ranges.join('・') + ' 休業', closed + ' · ' + ranges.join(' / '))
+    : closed;
   const specials = upcoming.map(({ validFrom, validThrough, opens, closes }) => ({
     '@type': 'OpeningHoursSpecification', validFrom, validThrough, opens, closes,
   }));
@@ -50,12 +68,12 @@ export function visitInfo(lang, day = tokyoDay) {
     ...(reopening ? [t('年始のランチは2027年1月5日（火）からです。', 'The first lunch of 2027 is Tuesday, January 5.')] : []),
   ].join(en ? ' ' : '');
   const barHours = t(
-    '2027年1月4日からのバー営業は、月〜金曜17:00〜23:00、土曜12:00〜23:00。日曜は定休日です。',
-    'From January 4, 2027, the bar is open Monday–Friday 17:00–23:00 and Saturday 12:00–23:00. Closed on Sundays.'
+    'バーは月〜金曜17:00〜23:00、土曜12:00〜23:00。日曜は定休日です。',
+    'The bar is open Monday–Friday 17:00–23:00 and Saturday 12:00–23:00. Closed on Sundays.'
   );
   const seating = t(
     '店内は1階25席。通常のご予約は16名様まで、横並びは10名様までです。11〜16名様はお席の配置をご相談ください。17名様以上・貸切はお電話でお問い合わせください。',
     'The bar has 25 seats on the first floor. Regular reservations are for up to 16 guests. Up to 10 can sit side by side. For 11–16 guests, please ask about seating arrangements. For 17 or more guests or private hire, please call.'
   );
-  return { specials, holidayHours, reopening, weekdayLunch, saturdayLunch, lunchGuide, barHours, seating };
+  return { closed, bookingNote, specials, holidayHours, reopening, weekdayLunch, saturdayLunch, lunchGuide, barHours, seating };
 }

@@ -91,3 +91,21 @@
     right:auto;
   }
 }
+
+.booking-calendar-link {
+  display:inline-block;
+  margin-top:6px;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:700;
+  text-underline-offset:3px;
+}
+.booking-day-off {
+  grid-column:1 / -1;
+  padding:6px 4px 2px;
+  text-align:center;
+  color:var(--ink);
+  font-size:12px;
+  line-height:1.35;
+  font-weight:700;
+}
