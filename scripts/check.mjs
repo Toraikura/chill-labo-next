@@ -109,14 +109,18 @@ for (const [file, lang] of [['index.html', 'ja'], ['en/index.html', 'en']]) {
     assert(visits.includes(fact) && lunch.value.includes(fact), `${file}: lunch information in Visit and FAQ: ${fact}`);
   }
   for (const fact of lang === 'ja'
-    ? ['通常営業時間（2027年1月4日から）', '夜営業（月〜金）</dt><dd>17:00–23:00', '土曜</dt><dd>12:00–23:00', '日曜</dt><dd>定休日', 'ランチ（火〜土）']
-    : ['Regular hours from January 4, 2027', 'Mon–Fri evenings</dt><dd>17:00–23:00', 'Saturday</dt><dd>12:00–23:00', 'Sunday</dt><dd>Closed', 'Lunch Tuesday–Saturday']) {
+    ? ['通常営業時間', '夜営業（月〜金）</dt><dd>17:00–23:00', '土曜</dt><dd>12:00–23:00', '日曜</dt><dd>定休日', 'ランチ（火〜土）']
+    : ['Regular hours', 'Mon–Fri evenings</dt><dd>17:00–23:00', 'Saturday</dt><dd>12:00–23:00', 'Sunday</dt><dd>Closed', 'Lunch Tuesday–Saturday']) {
     assert(visits.includes(fact), `${file}: hours section: ${fact}`);
   }
   assert(weekendFAQ?.includes(lang === 'ja' ? '土曜は12:00〜23:00' : 'Saturdays from 12:00 to 23:00')
     && weekendFAQ.includes(lang === 'ja' ? '日曜は定休日' : 'closed on Sundays'), `${file}: regular weekend FAQ`);
   assert(!/13:00[–〜]20:00|13時から20時|土日祝休み|別途ご案内|announce January lunch|19:30/.test(visits + weekendFAQ + lunchFAQ), `${file}: no superseded weekend or January guidance`);
   const reference = visitInfo(lang);
+  const strip = html.split('class="service-strip"')[1].split('</section>')[0];
+  assert(strip.includes('href="#hours" data-track="booking_hours">' + reference.bookingNote + '</a>'), file);
+  const menus = html.split('class="booking-chooser-panel"').slice(1);
+  assert(menus.length && menus.every(panel => panel.split('</details>')[0].includes(reference.closed)), file);
   for (const date of reference.holidayHours) {
     assert(visits.includes(date) && weekendFAQ.includes(date), `${file}: holiday hours in Visit and weekend FAQ: ${date}`);
   }
@@ -245,6 +249,11 @@ for (const lang of ['ja','en']) {
   assert.equal(visitInfo(lang,'2027-01-04').holidayHours.length, 1);
   assert.equal(visitInfo(lang,'2027-01-12').holidayHours.length, 0);
   assert(!visitInfo(lang,'2027-01-12').reopening);
+  const notes = ['2027-01-02', '2027-01-04', '2027-01-11', '2027-01-12'].map(day => visitInfo(lang,day).bookingNote);
+  assert.deepEqual(notes, lang === 'ja'
+    ? ['日曜定休｜1/1〜3・1/9〜11 休業', '日曜定休｜1/9〜11 休業', '日曜定休｜1/9〜11 休業', '日曜定休']
+    : ['Closed Sundays · Jan 1–3 / Jan 9–11', 'Closed Sundays · Jan 9–11', 'Closed Sundays · Jan 9–11', 'Closed Sundays']);
+  assert(!visitInfo(lang,'2027-01-06').reopening);
 }
 const groupPaths = ['/guide/groups/', '/en/guide/groups/'];
 for (const [index, route] of groupPaths.entries()) {
